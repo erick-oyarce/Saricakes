@@ -29,6 +29,36 @@ export function unidadesCompatibles(base: UnidadBase): string[] {
   return Object.keys(FACTORES[base]);
 }
 
+/** Unidades de compra sugeridas (la mayor primero: así se suele comprar). */
+export function unidadesDeCompra(base: UnidadBase): string[] {
+  return { g: ["kg", "g"], ml: ["l", "ml", "cc"], unidad: ["unidad"] }[base];
+}
+
+const UNIDAD_LABEL: Record<string, string> = {
+  l: "L",
+  unidad: "u",
+  taza: "taza",
+  cucharada: "cda",
+  cucharadita: "cdta",
+};
+
+/** Abreviatura para mostrar (ej. "l" → "L", "unidad" → "u"). */
+export function unidadLabel(unidad: string): string {
+  return UNIDAD_LABEL[unidad] ?? unidad;
+}
+
+export const UNIDAD_BASE_LABEL: Record<UnidadBase, string> = {
+  g: "Gramos (g)",
+  ml: "Mililitros (ml)",
+  unidad: "Unidades (u)",
+};
+
+export const MEDIDA_CASERA_LABEL: Record<MedidaCasera, string> = {
+  taza: "Taza",
+  cucharada: "Cucharada",
+  cucharadita: "Cucharadita",
+};
+
 /**
  * Convierte una cantidad a la unidad base del insumo.
  * `equivalencias` = medidas caseras definidas para ese insumo (ej. { taza: 120 }).

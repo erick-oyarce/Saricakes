@@ -3,6 +3,10 @@
 @import "@fontsource/varela-round/400.css";
 @import "@fontsource-variable/nunito-sans/index.css";
 
+/* v1 es solo modo claro: las clases dark: de shadcn se activan únicamente con la clase .dark
+   (sin esto, Tailwind 4 las aplica según el modo oscuro del sistema operativo). */
+@custom-variant dark (&:is(.dark *));
+
 /* Paleta y tipografía: doc/05-diseno-ui.md */
 
 :root {

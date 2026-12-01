@@ -5,6 +5,7 @@ import { useSesion } from "@/lib/sesion";
 import LoginPage from "@/pages/LoginPage";
 import InicioPage from "@/pages/InicioPage";
 import InsumosPage from "@/pages/InsumosPage";
+import InsumoDetallePage from "@/pages/InsumoDetallePage";
 import RecetasPage from "@/pages/RecetasPage";
 import ProductosPage from "@/pages/ProductosPage";
 import ProveedoresPage from "@/pages/ProveedoresPage";
@@ -28,6 +29,7 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route index element={<InicioPage />} />
           <Route path="insumos" element={<InsumosPage />} />
+          <Route path="insumos/:id" element={<InsumoDetallePage />} />
           <Route path="recetas" element={<RecetasPage />} />
           <Route path="productos" element={<ProductosPage />} />
           <Route path="proveedores" element={<ProveedoresPage />} />

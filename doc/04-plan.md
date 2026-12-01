@@ -6,7 +6,7 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ listo
 |---|---|---|
 | 0 | Requerimientos, arquitectura, modelo de datos y diseño UI (esta carpeta) | ✅ |
 | 1 | Esqueleto del proyecto: Vite + React + Hono + D1 + Drizzle, login, layout responsive | ✅ 2026-12-01 |
-| 2 | Materia prima: CRUD de insumos, proveedores, registro de compras, histórico y precio fijado | ⬜ |
+| 2 | Materia prima: CRUD de insumos, proveedores, registro de compras, histórico y precio fijado | ✅ 2026-12-01 |
 | 3 | Recetas: CRUD, sub-recetas, conversión de unidades, cálculo de costo, detección de ciclos | ⬜ |
 | 4 | Productos de venta: CRUD, costo, precio sugerido y margen | ⬜ |
 | 5 | Configuración (IVA), gráfico de evolución de precios, **exportar a Excel** (todo y por lista), PWA | ⬜ |
@@ -23,6 +23,29 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ listo
   Configuración, Más, 404 — las de datos con estado vacío, a completar en fases 2–5.
 - Verificado: `tsc -b` y `vite build` sin errores; login correcto/incorrecto, acceso sin sesión (401),
   logout y rutas SPA probados contra el servidor local.
+
+## Fase 2 — detalle de lo entregado
+
+- **API** (ver [06-api.md](06-api.md)): proveedores, insumos, compras, precio fijado, medidas caseras, config y resumen.
+  Validación con zod compartida entre front y API; nombres únicos sin distinguir mayúsculas.
+- **Insumos**: lista con búsqueda (ignora tildes), filtro por categoría y "mostrar desactivados"; los filtros
+  quedan en la URL. Cada fila muestra precio por unidad base, variación vs. compra anterior, proveedor y fecha,
+  o aviso "Sin precio registrado".
+- **Detalle de insumo**: precio vigente, botón principal "Registrar compra", histórico con acciones
+  (fijar precio, editar, eliminar), medidas caseras, "Usado en", activar/desactivar y eliminar con confirmación.
+- **Registrar compra**: hoja inferior en celular / lateral en escritorio; precarga unidad, IVA y proveedor de la
+  última compra; calcula en vivo el precio por unidad base y la variación; permite crear el proveedor al vuelo.
+- **Proveedores**: lista con cantidad de compras, crear/editar/eliminar.
+- **Inicio**: aviso de insumos sin precio y últimos 5 precios registrados con su variación.
+- **Verificado**: API probada con curl (casos OK y de error); UI revisada con capturas de Chrome headless en
+  390 px y 1280 px (lista, detalle, registro de compra con cálculo en vivo, validaciones, 404).
+- **Corregido en el camino**: las clases `dark:` de shadcn se aplicaban con el modo oscuro del sistema operativo
+  (`@custom-variant dark` en `index.css`); ID inválido en la URL dejaba la pantalla cargando.
+
+### Pendiente técnico
+- El bundle pesa ~615 kB (zod + componentes): dividir por pantalla con `React.lazy` en la fase 5 junto con la PWA.
+- Si al instalar una dependencia nueva el `npm run dev` muestra pantalla en blanco ("Outdated Optimize Dep"),
+  reiniciar el servidor (`npm run dev -- --force`).
 
 ## Ideas para v2
 - Merma por ingrediente o receta.

@@ -1,13 +1,18 @@
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChefHat, ChevronRight, Package, Wheat, type LucideIcon } from "lucide-react";
+import { ChefHat, ChevronRight, Package, TriangleAlert, Wheat, type LucideIcon } from "lucide-react";
+import { unidadLabel } from "@shared/unidades";
+import type { Resumen } from "@shared/tipos";
 import { Encabezado } from "@/components/Encabezado";
+import { Variacion } from "@/components/Variacion";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
-
-type Resumen = { insumos: number; recetas: number; productos: number };
+import { usePrecio } from "@/lib/config";
+import { cantidad, clp, fecha, precioUnitario } from "@/lib/formato";
 
 export default function InicioPage() {
+  const precio = usePrecio();
   const { data, isPending, isError } = useQuery({
     queryKey: ["resumen"],
     queryFn: () => api.get<Resumen>("/resumen"),
@@ -23,11 +28,59 @@ export default function InicioPage() {
         </p>
       )}
 
+      {data && data.insumosSinPrecio > 0 && (
+        <Link
+          to="/insumos"
+          className="mb-4 flex items-center gap-3 rounded-xl border border-warning/40 bg-warning/10 p-4 outline-none hover:bg-warning/15 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          <TriangleAlert className="size-5 shrink-0 text-warning" aria-hidden="true" />
+          <span className="flex-1">
+            <strong>
+              {data.insumosSinPrecio} {data.insumosSinPrecio === 1 ? "insumo" : "insumos"} sin precio.
+            </strong>{" "}
+            Registra una compra para poder calcular costos.
+          </span>
+          <ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" />
+        </Link>
+      )}
+
       <section aria-label="Resumen" className="grid gap-3 sm:grid-cols-3">
         <Tarjeta to="/insumos" icono={Wheat} titulo="Insumos" valor={data?.insumos} cargando={isPending} />
         <Tarjeta to="/recetas" icono={ChefHat} titulo="Recetas" valor={data?.recetas} cargando={isPending} />
         <Tarjeta to="/productos" icono={Package} titulo="Productos" valor={data?.productos} cargando={isPending} />
       </section>
+
+      {data && data.ultimasCompras.length > 0 && (
+        <section aria-labelledby="titulo-ultimas" className="mt-8">
+          <h2 id="titulo-ultimas" className="mb-3 text-lg">
+            Últimos precios registrados
+          </h2>
+          <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+            {data.ultimasCompras.map((k) => (
+              <li key={k.id}>
+                <Link
+                  to={`/insumos/${k.insumoId}`}
+                  className="flex items-center gap-3 px-4 py-3 outline-none hover:bg-accent focus-visible:bg-accent"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold">{k.insumoNombre}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {cantidad(k.cantidad, k.unidad)} a <span className="num">{clp(k.valor)}</span> ·{" "}
+                      <span className="num">{fecha(k.fecha)}</span>
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="num font-semibold">
+                      {precioUnitario(precio.mostrar(k.precioBaseNeto))}/{unidadLabel(k.unidadBase)}
+                    </p>
+                    <Variacion valor={k.variacion} />
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {data && data.insumos === 0 && (
         <section className="mt-8 rounded-xl border bg-card p-5 sm:p-6">
@@ -37,6 +90,9 @@ export default function InicioPage() {
             <li>Crea tus <strong className="text-foreground">recetas</strong> indicando cuánto usa de cada insumo.</li>
             <li>Arma tus <strong className="text-foreground">productos de venta</strong> y revisa su costo y margen.</li>
           </ol>
+          <Button asChild className="mt-5">
+            <Link to="/insumos">Ir a insumos</Link>
+          </Button>
         </section>
       )}
     </>

@@ -13,6 +13,7 @@ cuyo costo se recalcula automáticamente cuando cambia el precio de un insumo.
 | [03-modelo-datos.md](03-modelo-datos.md) | Tablas, relaciones y fórmulas de cálculo de costos |
 | [04-plan.md](04-plan.md) | Fases de desarrollo y estado |
 | [05-diseno-ui.md](05-diseno-ui.md) | Sistema visual (colores, tipografía), navegación y wireframes |
+| [06-api.md](06-api.md) | Endpoints de la API, errores y reglas de cada operación |
 
 ## Glosario
 
