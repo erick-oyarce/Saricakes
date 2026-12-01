@@ -98,6 +98,25 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ listo
   probado con `vite preview` + Chrome headless: service worker activo, 0 errores de instalabilidad, descarga
   real de los dos Excel y lectura de su contenido (hojas, encabezados, formatos, UTF-8).
 
+## Cierre de v1 (antes de publicar)
+
+- **Dónde conviene comprar** (requerimiento M1 que faltaba): en el detalle del insumo, último precio de cada
+  proveedor ordenado del más barato al más caro, con "Más barato" y "+X % más caro"; en el histórico, marca
+  "Precio más bajo" en la compra más barata. Lógica en `src/shared/compras.ts`.
+- **Login protegido contra fuerza bruta** (ver 02-arquitectura.md › Autenticación). Migración `0002_intentos_login`.
+- **Pruebas automáticas en el repo**: `npm test` (54 unitarias) y `npm run test:api` (18 de integración).
+
+## Stock de insumos (M8) — 2026-12-01
+
+- Compras suman, **Producción** (por producto) descuenta abriendo recetas y sub-recetas, conteo y merma
+  ajustan; todo se puede deshacer. Migración `0003_stock`.
+- "Avisar cuando queden menos de…" por insumo (con unidad) → aviso en **Inicio** y filtro "Poco stock".
+- Pantalla **Producción** (menú Más / barra lateral, y accesos en Inicio y en cada producto) con vista
+  previa en vivo de lo que se descuenta y cómo queda cada insumo.
+- Detalle de insumo: stock, estado, "Contar stock", "Registrar merma" y movimientos.
+- Excel: columnas de stock en Insumos y hojas "Movimientos de stock" y "Producciones".
+- Pruebas: +6 unitarias (despiece, estados) y +11 de API (ciclo completo) → 60 unitarias y 29 de API.
+
 ### Pendiente técnico
 - ~~Bundle de 615 kB~~ → resuelto en fase 5 (carga diferida).
 - Si al instalar una dependencia nueva el `npm run dev` muestra pantalla en blanco ("Outdated Optimize Dep"),

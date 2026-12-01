@@ -44,6 +44,8 @@ export const insumo = sqliteTable(
     ),
     notas: text("notas"),
     activo: integer("activo", { mode: "boolean" }).notNull().default(true),
+    /** Avisar en Inicio cuando el stock baje de esto (unidad base). NULL = sin aviso. */
+    stockMinimo: real("stock_minimo"),
     ...timestamps,
   },
   (t) => [index("insumo_categoria_idx").on(t.categoria)],
@@ -163,6 +165,62 @@ export const productoItem = sqliteTable(
     ),
     check("producto_item_cantidad_pos", sql`${t.cantidad} > 0`),
   ],
+);
+
+// ---------- Stock (doc/01-requerimientos.md › M8) ----------
+
+/** Producción registrada de un producto: descuenta del stock los insumos que consume. */
+export const produccion = sqliteTable(
+  "produccion",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    // Si el producto se elimina, la producción queda en el historial con su nombre
+    productoId: integer("producto_id").references(() => producto.id, { onDelete: "set null" }),
+    productoNombre: text("producto_nombre").notNull(),
+    cantidad: real("cantidad").notNull(),
+    fecha: text("fecha").notNull(), // YYYY-MM-DD
+    notas: text("notas"),
+    creadoEn: timestamps.creadoEn,
+  },
+  (t) => [index("produccion_fecha_idx").on(t.fecha), check("produccion_cantidad_pos", sql`${t.cantidad} > 0`)],
+);
+
+/**
+ * Movimientos de stock por insumo (unidad base; + entra, − sale). El stock es la suma.
+ * - compra: al registrar una compra (se borra/actualiza con ella)
+ * - produccion: consumo al registrar una producción (se borra si se deshace)
+ * - conteo: ajuste para dejar el stock en lo que realmente hay
+ * - merma: salida manual (se botó, se quemó, se usó fuera de una producción)
+ */
+export const movimientoStock = sqliteTable(
+  "movimiento_stock",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    insumoId: integer("insumo_id")
+      .notNull()
+      .references(() => insumo.id, { onDelete: "cascade" }),
+    tipo: text("tipo", { enum: ["compra", "produccion", "conteo", "merma"] }).notNull(),
+    cantidad: real("cantidad").notNull(),
+    fecha: text("fecha").notNull(),
+    compraId: integer("compra_id")
+      .unique()
+      .references(() => compra.id, { onDelete: "cascade" }),
+    produccionId: integer("produccion_id").references(() => produccion.id, { onDelete: "cascade" }),
+    notas: text("notas"),
+    creadoEn: timestamps.creadoEn,
+  },
+  (t) => [index("movimiento_insumo_idx").on(t.insumoId, t.fecha), index("movimiento_produccion_idx").on(t.produccionId)],
+);
+
+/** Intentos de login fallidos (protección contra fuerza bruta; ver src/worker/auth.ts). */
+export const intentoLogin = sqliteTable(
+  "intento_login",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    ip: text("ip").notNull(),
+    creadoEn: timestamps.creadoEn,
+  },
+  (t) => [index("intento_login_ip_fecha_idx").on(t.ip, t.creadoEn), index("intento_login_fecha_idx").on(t.creadoEn)],
 );
 
 export const config = sqliteTable("config", {

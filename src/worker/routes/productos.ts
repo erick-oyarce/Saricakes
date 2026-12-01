@@ -21,7 +21,7 @@ const AHORA = sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`;
 
 type ProductoCargado = typeof producto.$inferSelect & { componentes: Componente[] };
 
-async function cargarProductos(db: Db, soloId?: number): Promise<ProductoCargado[]> {
+export async function cargarProductos(db: Db, soloId?: number): Promise<ProductoCargado[]> {
   const [filas, items] = await Promise.all([
     soloId ? db.select().from(producto).where(eq(producto.id, soloId)) : db.select().from(producto),
     (soloId

@@ -95,6 +95,22 @@ Catálogo simple: nombre, notas (dirección, contacto). Se elige al registrar un
 - Los costos calculados reflejan el momento de la exportación.
 - Además, en cada lista (insumos, recetas, productos) un botón para **exportar solo esa lista**.
 
+### M8. Stock de insumos (agregado 2026-12-01)
+
+- **Parte de cero**: las compras registradas antes de esta función no suman. Se recomienda un **conteo inicial**.
+- **Entradas**: cada compra nueva suma su cantidad (en unidad base). Editar o borrar la compra ajusta el stock.
+- **Salidas — Producción**: se registra "hice N unidades de un **producto**" (ej. 10 cajas de 6 galletas).
+  Se descuentan todos los insumos que consume, abriendo sus recetas y sub-recetas proporcionalmente.
+  Antes de registrar se muestra una vista previa (cuánto se descuenta y cómo queda cada insumo).
+  Una producción se puede **deshacer** (el stock vuelve a como estaba).
+  *Decisión*: se registra por producto (no por receta) para que sea un solo paso y no se descuente dos veces.
+- **Ajustes manuales**: *conteo* (deja el stock en lo que realmente hay) y *merma* (resta lo que se perdió).
+  Se pueden deshacer.
+- **Aviso de stock bajo**: al crear/editar un insumo se puede indicar "Avisar cuando queden menos de…"
+  (con su unidad, ej. 500 g o 0,5 kg). Si el stock baja de eso, aparece un aviso en **Inicio** con enlace
+  al insumo. Sin mínimo definido, el insumo no avisa.
+- El stock puede quedar negativo (se usó más de lo registrado): se muestra "Sin stock" y se sugiere un conteo.
+
 ### M7. Acceso
 
 - Un único usuario/contraseña definido en la configuración del servidor (no hay gestión de usuarios).
@@ -119,7 +135,7 @@ Catálogo simple: nombre, notas (dirección, contacto). Se elige al registrar un
 
 ## Fuera de alcance (v1)
 
-- Inventario / stock.
+- ~~Inventario / stock~~ → incorporado como M8 (stock de insumos).
 - Registro de ventas.
 - Múltiples usuarios o permisos.
 - Costos indirectos (gas, luz, mano de obra) y merma — candidatos para v2.
@@ -139,3 +155,7 @@ Catálogo simple: nombre, notas (dirección, contacto). Se elige al registrar un
 | 8 | Contexto | Proyecto universitario, no comercial. |
 | 9 | Disponibilidad | Plataforma siempre disponible: hosting gratuito permanente, sin pausas ni expiración de datos. |
 | 10 | Exportación | Exportar todos los datos guardados a Excel (.xlsx), una hoja por tipo de dato; y exportar cada lista por separado. |
+| 11 | Importar Excel | No por ahora. |
+| 12 | Stock | Producción se registra por **producto** (opción más simple y sin doble descuento). |
+| 13 | Aviso de stock | El usuario define el mínimo por insumo (con su unidad); sin mínimo no avisa. |
+| 14 | Stock inicial | Parte de cero; se carga con un conteo. |

@@ -31,6 +31,17 @@ export function cantidad(n: number, unidad: string): string {
   return `${numFmt.format(n)} ${unidadLabel(unidad)}`;
 }
 
+/**
+ * Stock legible en la unidad más cómoda: 1750 g → "1,75 kg"; 450 g → "450 g"; 2500 ml → "2,5 L"; 24 → "24 u".
+ * Redondea para no mostrar restos como 699,9999 g.
+ */
+export function stockLegible(n: number, unidadBase: string): string {
+  const fmt = (v: number, dec: number) => new Intl.NumberFormat("es-CL", { maximumFractionDigits: dec }).format(v);
+  if (unidadBase === "g" && Math.abs(n) >= 1000) return `${fmt(n / 1000, 2)} kg`;
+  if (unidadBase === "ml" && Math.abs(n) >= 1000) return `${fmt(n / 1000, 2)} L`;
+  return `${fmt(n, unidadBase === "unidad" ? 1 : 0)} ${unidadLabel(unidadBase)}`;
+}
+
 export function numero(n: number): string {
   return numFmt.format(n);
 }

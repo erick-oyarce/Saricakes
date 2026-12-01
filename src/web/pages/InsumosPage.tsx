@@ -6,6 +6,7 @@ import type { InsumoResumen } from "@shared/tipos";
 import { Encabezado } from "@/components/Encabezado";
 import { EstadoVacio } from "@/components/EstadoVacio";
 import { Variacion } from "@/components/Variacion";
+import { EstadoStockBadge } from "@/components/insumos/EstadoStockBadge";
 import { InsumoForm } from "@/components/insumos/InsumoForm";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BotonExcel } from "@/components/BotonExcel";
 import { useConfig, usePrecio } from "@/lib/config";
 import { exportarInsumos } from "@/lib/exportar";
-import { fecha, precioUnitario } from "@/lib/formato";
+import { fecha, precioUnitario, stockLegible } from "@/lib/formato";
+import { requiereAviso } from "@shared/stock";
 import { useInsumos } from "@/lib/insumos";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +36,7 @@ export default function InsumosPage() {
   const q = params.get("q") ?? "";
   const cat = (params.get("cat") ?? "") as Categoria | "";
   const verInactivos = params.get("inactivos") === "1";
+  const soloStockBajo = params.get("f") === "stock";
   const setFiltro = (k: string, v: string) =>
     setParams(
       (p) => {
@@ -50,11 +53,13 @@ export default function InsumosPage() {
       (i) =>
         (verInactivos || i.activo) &&
         (!cat || i.categoria === cat) &&
+        (!soloStockBajo || requiereAviso(i.stock, i.stockMinimo)) &&
         (!nq || normalizar(i.nombre).includes(nq)),
     );
-  }, [data, q, cat, verInactivos]);
+  }, [data, q, cat, verInactivos, soloStockBajo]);
 
   const hayInsumos = (data?.length ?? 0) > 0;
+  const conPocoStock = (data ?? []).filter((i) => i.activo && requiereAviso(i.stock, i.stockMinimo)).length;
 
   return (
     <>
@@ -118,6 +123,11 @@ export default function InsumosPage() {
                   {CATEGORIA_LABEL[c]}
                 </Chip>
               ))}
+              {(conPocoStock > 0 || soloStockBajo) && (
+                <Chip activo={soloStockBajo} onClick={() => setFiltro("f", soloStockBajo ? "" : "stock")}>
+                  {`Poco stock (${conPocoStock})`}
+                </Chip>
+              )}
             </div>
 
             <div className="flex items-center gap-2">
@@ -198,6 +208,14 @@ function FilaInsumo({ insumo: i }: { insumo: InsumoResumen }) {
           ) : (
             <p className="mt-0.5 flex items-center gap-1 text-sm font-semibold text-warning">
               <TriangleAlert className="size-4" aria-hidden="true" /> Sin precio registrado
+            </p>
+          )}
+          {(i.stockControlado || i.stockMinimo != null) && (
+            <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+              <span>
+                Stock: <span className="num font-semibold text-foreground">{i.stockControlado ? stockLegible(i.stock, i.unidadBase) : "sin contar"}</span>
+              </span>
+              <EstadoStockBadge estado={i.estadoStock} />
             </p>
           )}
         </div>

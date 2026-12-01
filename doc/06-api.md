@@ -131,6 +131,22 @@ Análisis de precio (`analizarPrecio` en `src/shared/precios.ts`), todo **sin IV
 
 `/resumen` incluye `productosMargenBajo` (activos en estado `bajo` o `perdida`) para la alerta de Inicio.
 
+## Stock y producción (M8)
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/insumos` · `/insumos/:id` | Incluyen `stock`, `stockMinimo`, `estadoStock` (`ok`/`bajo`/`agotado`/`sin-minimo`), `stockControlado`; el detalle trae `movimientos` |
+| POST/PUT | `/insumos` · `/insumos/:id` | Aceptan `stockMinimo` (unidad base, opcional) |
+| POST | `/insumos/:id/ajuste` | `{modo: "conteo"\|"merma", cantidad, fecha, notas?}` (cantidad en unidad base) |
+| DELETE | `/insumos/:id/movimientos/:movId` | Deshacer un conteo o merma (409 si viene de una compra o producción) |
+| GET | `/produccion` | Últimas 50 producciones con lo que descontaron |
+| POST | `/produccion/simular` | `{productoId, cantidad}` → vista previa (consumo por insumo, stock antes/después, estado) sin guardar |
+| POST | `/produccion` | `{productoId, cantidad, fecha, notas?}` → registra y descuenta; responde con la simulación para avisar stock bajo |
+| DELETE | `/produccion/:id` | Deshacer (borra la producción y sus movimientos) |
+
+Las compras crean su movimiento al registrarse (`POST /insumos/:id/compras`), lo actualizan al editarse y lo
+borran al eliminarse. `/resumen` incluye `insumosStockBajo` (activos con mínimo y stock bajo él o agotado).
+`/export` incluye `movimientos` y `producciones`.
+
 ## Costos
 `src/shared/costos.ts` (compartido): `crearCalculadora` calcula recursivamente con memoización y detección de
 ciclos. Un componente sin precio no detiene el cálculo: suma lo conocido y marca `incompleto`, propagando los

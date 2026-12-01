@@ -15,12 +15,16 @@ import {
   ShoppingCart,
   Trash2,
   TriangleAlert,
+  Trophy,
 } from "lucide-react";
 import { CATEGORIA_LABEL, MEDIDA_CASERA_LABEL, UNIDAD_BASE_LABEL, unidadLabel } from "@shared/unidades";
 import type { Compra, InsumoDetalle } from "@shared/tipos";
 import { Confirmar } from "@/components/Confirmar";
 import { Variacion } from "@/components/Variacion";
 import { CompraForm } from "@/components/insumos/CompraForm";
+import { ComparadorProveedores } from "@/components/insumos/ComparadorProveedores";
+import { SeccionStock } from "@/components/insumos/SeccionStock";
+import { compraMasBarata } from "@shared/compras";
 import { EquivalenciasForm } from "@/components/insumos/EquivalenciasForm";
 import { InsumoForm } from "@/components/insumos/InsumoForm";
 import { Badge } from "@/components/ui/badge";
@@ -93,6 +97,7 @@ function Detalle({ insumo }: { insumo: InsumoDetalle }) {
   const base = unidadLabel(insumo.unidadBase);
   const v = insumo.vigente;
   const admiteMedidas = insumo.unidadBase !== "unidad";
+  const idMasBarata = compraMasBarata(insumo.compras);
   const enUso = insumo.usadoEn.length > 0;
 
   const onError = (e: Error) => toast.error(e.message);
@@ -192,6 +197,12 @@ function Detalle({ insumo }: { insumo: InsumoDetalle }) {
         </Button>
       </section>
 
+      {/* Stock (M8) */}
+      <SeccionStock insumo={insumo} />
+
+      {/* Comparación de proveedores (requerimiento M1: dónde estuvo más barato) */}
+      <ComparadorProveedores compras={insumo.compras} unidadBase={insumo.unidadBase} />
+
       {/* Evolución (desde 2 compras; con menos, la lista basta) */}
       {insumo.compras.length >= 2 && (
         <section aria-labelledby="titulo-evolucion" className="mt-6">
@@ -236,6 +247,11 @@ function Detalle({ insumo }: { insumo: InsumoDetalle }) {
                           {insumo.precioFijado && <Lock className="size-3" aria-hidden="true" />}
                           Vigente
                         </Badge>
+                      )}
+                      {k.id === idMasBarata && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-success/30 bg-success/10 px-2 py-0.5 text-xs font-semibold text-success">
+                          <Trophy className="size-3" aria-hidden="true" /> Precio más bajo
+                        </span>
                       )}
                     </p>
                     {k.notas && <p className="mt-0.5 text-sm text-muted-foreground italic">{k.notas}</p>}
@@ -339,7 +355,7 @@ function Detalle({ insumo }: { insumo: InsumoDetalle }) {
       <InsumoForm
         abierto={dialogo?.tipo === "editar"}
         onAbiertoChange={cerrar}
-        inicial={{ ...insumo, unidadBloqueada: insumo.compras.length > 0 || enUso }}
+        inicial={{ ...insumo, unidadBloqueada: insumo.compras.length > 0 || insumo.stockControlado || enUso }}
       />
       <CompraForm
         abierto={dialogo?.tipo === "compra"}

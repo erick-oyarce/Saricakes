@@ -1,6 +1,7 @@
 // Tipos de las respuestas de la API (compartidos front/API).
 import type { Categoria, MedidaCasera, UnidadBase } from "./unidades";
 import type { AnalisisPrecio } from "./precios";
+import type { EstadoStock } from "./stock";
 
 export type Config = {
   ivaTasa: number;
@@ -48,6 +49,52 @@ export type InsumoResumen = {
   variacion: number | null;
   /** Medidas caseras definidas (para usarlas en recetas). */
   equivalencias: Partial<Record<MedidaCasera, number>>;
+  /** Stock actual en unidad base (suma de movimientos; puede ser negativo). */
+  stock: number;
+  /** Aviso cuando el stock baje de esto (unidad base). null = sin aviso. */
+  stockMinimo: number | null;
+  estadoStock: EstadoStock;
+  /** true si el insumo tiene algún movimiento de stock (si no, el stock "0" es solo que nunca se contó). */
+  stockControlado: boolean;
+};
+
+export type MovimientoStock = {
+  id: number;
+  tipo: "compra" | "produccion" | "conteo" | "merma";
+  cantidad: number;
+  fecha: string;
+  notas: string | null;
+  /** Producto de la producción (si tipo = produccion). */
+  productoNombre: string | null;
+  creadoEn: string;
+};
+
+export type ConsumoInsumo = {
+  insumoId: number;
+  nombre: string;
+  unidadBase: UnidadBase;
+  cantidad: number;
+  stockActual: number;
+  stockDespues: number;
+  stockMinimo: number | null;
+  estadoDespues: EstadoStock;
+};
+
+export type SimulacionProduccion = {
+  consumo: ConsumoInsumo[];
+  problemas: { nombre: string; motivo: "unidad" | "no-existe" | "ciclo" }[];
+};
+
+export type Produccion = {
+  id: number;
+  productoId: number | null;
+  productoNombre: string;
+  cantidad: number;
+  fecha: string;
+  notas: string | null;
+  creadoEn: string;
+  /** Insumos descontados (cantidad positiva en unidad base). */
+  consumo: { insumoId: number; nombre: string; unidadBase: UnidadBase; cantidad: number }[];
 };
 
 // ---------- Recetas ----------
@@ -116,10 +163,12 @@ export type Equivalencia = { unidad: MedidaCasera; cantidadBase: number };
 
 export type UsoInsumo = { tipo: "receta" | "producto"; id: number; nombre: string };
 
-export type InsumoDetalle = InsumoResumen & {
+export type InsumoDetalle = Omit<InsumoResumen, "equivalencias"> & {
   compras: Compra[]; // más reciente primero
   equivalencias: Equivalencia[];
   usadoEn: UsoInsumo[];
+  /** Últimos movimientos de stock (más reciente primero). */
+  movimientos: MovimientoStock[];
 };
 
 /** Respaldo completo para exportar a Excel (GET /api/export). Montos de costo siempre netos. */
@@ -132,6 +181,8 @@ export type Exportacion = {
   equivalencias: (Equivalencia & { insumoNombre: string; unidadBase: UnidadBase })[];
   recetas: (RecetaResumen & { preparacion: string | null; detalle: ComponenteDetalle[] })[];
   productos: (ProductoResumen & { detalle: ComponenteDetalle[] })[];
+  movimientos: (MovimientoStock & { insumoNombre: string; unidadBase: UnidadBase })[];
+  producciones: Omit<Produccion, "consumo">[];
 };
 
 export type Resumen = {
@@ -139,6 +190,8 @@ export type Resumen = {
   insumosSinPrecio: number;
   recetas: number;
   productos: number;
+  /** Insumos activos con aviso definido y stock bajo el mínimo (o agotado). */
+  insumosStockBajo: { id: number; nombre: string; unidadBase: UnidadBase; stock: number; stockMinimo: number }[];
   /** Productos activos con margen bajo el objetivo o con pérdida. */
   productosMargenBajo: { id: number; nombre: string; estado: "bajo" | "perdida"; margenReal: number | null }[];
   ultimasCompras: (Pick<Compra, "id" | "fecha" | "cantidad" | "unidad" | "valor" | "incluyeIva" | "precioBaseNeto"> & {

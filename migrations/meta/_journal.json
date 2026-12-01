@@ -15,6 +15,20 @@
       "when": 1796135199246,
       "tag": "0001_config_inicial",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796143700870,
+      "tag": "0002_intentos_login",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796144246453,
+      "tag": "0003_stock",
+      "breakpoints": true
     }
   ]
 }

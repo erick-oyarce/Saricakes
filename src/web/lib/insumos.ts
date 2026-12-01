@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { InsumoDetalle, InsumoResumen } from "@shared/tipos";
-import type { CompraInput, EquivalenciasInput, InsumoInput } from "@shared/validacion";
+import type { AjusteStockInput, CompraInput, EquivalenciasInput, InsumoInput } from "@shared/validacion";
 import { api } from "./api";
 
 export function useInsumos() {
@@ -24,7 +24,7 @@ function useInvalidar() {
     qc.invalidateQueries({ queryKey: ["proveedores"] });
     if (id) qc.invalidateQueries({ queryKey: ["insumo", id] });
     // Un cambio de precio recalcula los costos de recetas y productos
-    for (const k of ["recetas", "receta", "productos", "producto"]) qc.invalidateQueries({ queryKey: [k] });
+    for (const k of ["recetas", "receta", "productos", "producto", "simulacion", "producciones"]) qc.invalidateQueries({ queryKey: [k] });
   };
 }
 
@@ -81,6 +81,22 @@ export function useGuardarCompra(insumoId: number, compraId?: number) {
       compraId
         ? api.put<{ id: number }>(`/compras/${compraId}`, datos)
         : api.post<{ id: number }>(`/insumos/${insumoId}/compras`, datos),
+    onSuccess: () => invalidar(insumoId),
+  });
+}
+
+export function useAjusteStock(insumoId: number) {
+  const invalidar = useInvalidar();
+  return useMutation({
+    mutationFn: (datos: AjusteStockInput) => api.post(`/insumos/${insumoId}/ajuste`, datos),
+    onSuccess: () => invalidar(insumoId),
+  });
+}
+
+export function useEliminarMovimiento(insumoId: number) {
+  const invalidar = useInvalidar();
+  return useMutation({
+    mutationFn: (movId: number) => api.delete(`/insumos/${insumoId}/movimientos/${movId}`),
     onSuccess: () => invalidar(insumoId),
   });
 }

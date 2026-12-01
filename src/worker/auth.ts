@@ -26,8 +26,50 @@ function esHttps(url: string) {
   return new URL(url).protocol === "https:";
 }
 
+// ---------- Protección contra fuerza bruta ----------
+// Los intentos fallidos se guardan en D1 (un Worker no conserva memoria entre requests).
+export const LIMITE_POR_IP = 5;
+// Por si alguien rota IPs. Alto a propósito: un límite global bajo permitiría a un atacante
+// bloquear al usuario real fallando a propósito. La defensa principal es una clave larga.
+export const LIMITE_GLOBAL = 100;
+export const VENTANA_MIN = 15;
+
+/** IP real del cliente: en Cloudflare la pone el borde (no se puede falsificar); en local no existe. */
+const ipDe = (c: { req: { header: (n: string) => string | undefined } }) => c.req.header("cf-connecting-ip") ?? "local";
+
+async function estadoBloqueo(d1: D1Database, ip: string) {
+  const desde = new Date(Date.now() - VENTANA_MIN * 60_000).toISOString();
+  const [porIp, global] = await d1.batch<{ n: number; primero: string | null }>([
+    d1.prepare("SELECT COUNT(*) AS n, MIN(creado_en) AS primero FROM intento_login WHERE ip = ? AND creado_en > ?").bind(ip, desde),
+    d1.prepare("SELECT COUNT(*) AS n, MIN(creado_en) AS primero FROM intento_login WHERE creado_en > ?").bind(desde),
+  ]);
+  const fIp = porIp.results[0];
+  const fGl = global.results[0];
+  const bloqueado = fIp.n >= LIMITE_POR_IP ? fIp : fGl.n >= LIMITE_GLOBAL ? fGl : null;
+  const segundos = bloqueado?.primero
+    ? Math.max(1, Math.ceil((new Date(bloqueado.primero).getTime() + VENTANA_MIN * 60_000 - Date.now()) / 1000))
+    : 0;
+  return { fallosIp: fIp.n, bloqueado: bloqueado != null, segundos };
+}
+
 export const authRoutes = new Hono<AppEnv>()
   .post("/login", async (c) => {
+    const d1 = c.env.DB;
+    const ip = ipDe(c);
+
+    // Limpieza de intentos viejos (barata: hay índice por fecha)
+    await d1.prepare("DELETE FROM intento_login WHERE creado_en < ?").bind(new Date(Date.now() - 86_400_000).toISOString()).run();
+
+    const estado = await estadoBloqueo(d1, ip);
+    if (estado.bloqueado) {
+      const min = Math.ceil(estado.segundos / 60);
+      c.header("Retry-After", String(estado.segundos));
+      return c.json(
+        { error: `Demasiados intentos fallidos. Espera ${min} ${min === 1 ? "minuto" : "minutos"} e intenta de nuevo.` },
+        429,
+      );
+    }
+
     const body = await c.req.json<{ usuario?: string; clave?: string }>().catch(() => null);
     const usuario = body?.usuario?.trim() ?? "";
     const clave = body?.clave ?? "";
@@ -37,8 +79,20 @@ export const authRoutes = new Hono<AppEnv>()
       igualesSeguro(clave, c.env.AUTH_PASSWORD),
     ]);
     if (!okUsuario || !okClave) {
-      return c.json({ error: "Usuario o contraseña incorrectos." }, 401);
+      await d1.prepare("INSERT INTO intento_login (ip) VALUES (?)").bind(ip).run();
+      const quedan = LIMITE_POR_IP - (estado.fallosIp + 1);
+      return c.json(
+        {
+          error:
+            quedan > 0
+              ? `Usuario o contraseña incorrectos. ${quedan === 1 ? "Te queda 1 intento" : `Te quedan ${quedan} intentos`}.`
+              : `Usuario o contraseña incorrectos. Por seguridad, el ingreso queda bloqueado ${VENTANA_MIN} minutos.`,
+        },
+        401,
+      );
     }
+
+    await d1.prepare("DELETE FROM intento_login WHERE ip = ?").bind(ip).run();
 
     const exp = Math.floor(Date.now() / 1000) + DURACION_SEG;
     const token = await sign({ sub: usuario, exp }, c.env.SESSION_SECRET, "HS256");

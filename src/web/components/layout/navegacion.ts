@@ -1,5 +1,6 @@
 import {
   ChefHat,
+  CookingPot,
   Ellipsis,
   LayoutDashboard,
   Package,
@@ -21,6 +22,7 @@ export const NAV_PRINCIPAL: ItemNav[] = [
 
 /** Navegación secundaria (menú "Más" en celular, parte baja de la barra lateral). */
 export const NAV_SECUNDARIA: ItemNav[] = [
+  { to: "/produccion", label: "Producción", icon: CookingPot },
   { to: "/proveedores", label: "Proveedores", icon: Store },
   { to: "/configuracion", label: "Configuración", icon: Settings },
 ];

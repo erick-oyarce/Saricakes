@@ -62,7 +62,41 @@ export const exportarRoutes = new Hono<AppEnv>().get("/", async (c) => {
     return { ...p, detalle: detallarComponentes(ctx, comps, ctx.calc.costoComponentes(comps)) };
   });
 
+  const [movs, producciones] = await Promise.all([
+    c.env.DB.prepare(
+      `SELECT m.id, m.tipo, m.cantidad, m.fecha, m.notas, m.creado_en, i.nombre AS insumo_nombre, i.unidad_base,
+              p.producto_nombre
+       FROM movimiento_stock m
+       JOIN insumo i ON i.id = m.insumo_id
+       LEFT JOIN produccion p ON p.id = m.produccion_id
+       ORDER BY m.fecha DESC, m.creado_en DESC`,
+    ).all<{
+      id: number;
+      tipo: Exportacion["movimientos"][number]["tipo"];
+      cantidad: number;
+      fecha: string;
+      notas: string | null;
+      creado_en: string;
+      insumo_nombre: string;
+      unidad_base: Exportacion["movimientos"][number]["unidadBase"];
+      producto_nombre: string | null;
+    }>(),
+    db.select().from(schema.produccion).orderBy(desc(schema.produccion.fecha), desc(schema.produccion.creadoEn)),
+  ]);
+
   const res: Exportacion = {
+    movimientos: movs.results.map((m) => ({
+      id: m.id,
+      tipo: m.tipo,
+      cantidad: m.cantidad,
+      fecha: m.fecha,
+      notas: m.notas,
+      creadoEn: m.creado_en,
+      productoNombre: m.producto_nombre,
+      insumoNombre: m.insumo_nombre,
+      unidadBase: m.unidad_base,
+    })),
+    producciones,
     fecha: new Date().toISOString(),
     config: ctx.config,
     proveedores,

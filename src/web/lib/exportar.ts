@@ -49,6 +49,14 @@ const ESTADO: Record<EstadoMargen, string> = {
   "sin-precio": "Sin precio de venta",
   "sin-objetivo": "Sin margen objetivo",
 };
+const ESTADO_STOCK: Record<InsumoResumen["estadoStock"], string> = {
+  ok: "OK",
+  bajo: "Bajo",
+  agotado: "Sin stock",
+  "sin-minimo": "Sin aviso",
+};
+const TIPO_MOV = { compra: "Compra", produccion: "Producción", conteo: "Conteo", merma: "Merma" } as const;
+
 const PROBLEMA: Record<NonNullable<ComponenteDetalle["problema"]>, string> = {
   "sin-precio": "Sin precio",
   unidad: "Unidad no compatible",
@@ -66,7 +74,8 @@ function hojaInsumos(lista: InsumoResumen[], cfg: Config) {
       ["Nombre", 28], ["Categoría", 18], ["Unidad base", 11], ["Precio neto por unidad base", 16],
       ["Precio c/IVA por unidad base", 16], ["Precio fijado", 9], ["Fecha precio vigente", 12],
       ["Compra vigente", 14], ["Valor pagado", 12], ["Proveedor", 20], ["Variación vs. anterior", 12],
-      ["Medidas caseras", 26], ["Activo", 8], ["Notas", 30],
+      ["Medidas caseras", 26], ["Stock (unidad base)", 12], ["Aviso bajo (unidad base)", 12], ["Estado stock", 12],
+      ["Activo", 8], ["Notas", 30],
     ],
     lista.map((i) => {
       const v = i.vigente;
@@ -86,6 +95,9 @@ function hojaInsumos(lista: InsumoResumen[], cfg: Config) {
         txt(v?.proveedorNombre),
         num(i.variacion, F.pct),
         txt(medidas || null),
+        i.stockControlado ? num(i.stock) : txt("Sin contar"),
+        num(i.stockMinimo),
+        txt(ESTADO_STOCK[i.estadoStock]),
         siNo(i.activo),
         txt(i.notas),
       ];
@@ -226,6 +238,24 @@ export async function exportarTodo() {
     hojaComponentes("Componentes de recetas", "Receta", x.recetas, cfg),
     hojaProductos(x.productos, cfg),
     hojaComponentes("Componentes de productos", "Producto", x.productos, cfg),
+    hoja(
+      "Movimientos de stock",
+      [["Fecha", 12], ["Insumo", 28], ["Tipo", 12], ["Cantidad (unidad base)", 14], ["Unidad base", 8], ["Producto", 24], ["Notas", 30]],
+      x.movimientos.map((m) => [
+        fecha(m.fecha),
+        txt(m.insumoNombre),
+        txt(TIPO_MOV[m.tipo]),
+        num(m.cantidad),
+        txt(unidadLabel(m.unidadBase)),
+        txt(m.productoNombre),
+        txt(m.notas),
+      ]),
+    ),
+    hoja(
+      "Producciones",
+      [["Fecha", 12], ["Producto", 28], ["Cantidad", 10], ["Notas", 30]],
+      x.producciones.map((p) => [fecha(p.fecha), txt(p.productoNombre), num(p.cantidad), txt(p.notas)]),
+    ),
     hoja(
       "Configuración",
       [["Parámetro", 30], ["Valor", 24]],

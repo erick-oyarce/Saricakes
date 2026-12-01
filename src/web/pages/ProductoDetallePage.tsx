@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
-import { ArrowLeft, Copy, EllipsisVertical, Pencil, Power, Trash2 } from "lucide-react";
+import { ArrowLeft, CookingPot, Copy, EllipsisVertical, Pencil, Power, Trash2 } from "lucide-react";
 import type { ProductoDetalle } from "@shared/tipos";
 import { Confirmar } from "@/components/Confirmar";
 import { AvisoIncompleto, ListaComponentes } from "@/components/componentes/ListaComponentes";
@@ -128,6 +128,14 @@ function Detalle({ producto: p }: { producto: ProductoDetalle }) {
         <div className="mt-3">
           <AvisoIncompleto faltantes={p.faltantesNombres} />
         </div>
+      )}
+
+      {p.activo && (
+        <Button asChild variant="outline" className="mt-4 w-full sm:w-auto">
+          <Link to={`/produccion?producto=${p.id}`}>
+            <CookingPot aria-hidden="true" /> Registrar producción
+          </Link>
+        </Button>
       )}
 
       <section aria-labelledby="titulo-comp" className="mt-6">

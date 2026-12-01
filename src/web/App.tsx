@@ -15,6 +15,7 @@ const RecetaEditorPage = lazy(() => import("@/pages/RecetaEditorPage"));
 const ProductosPage = lazy(() => import("@/pages/ProductosPage"));
 const ProductoDetallePage = lazy(() => import("@/pages/ProductoDetallePage"));
 const ProductoEditorPage = lazy(() => import("@/pages/ProductoEditorPage"));
+const ProduccionPage = lazy(() => import("@/pages/ProduccionPage"));
 const ProveedoresPage = lazy(() => import("@/pages/ProveedoresPage"));
 const ConfiguracionPage = lazy(() => import("@/pages/ConfiguracionPage"));
 const MasPage = lazy(() => import("@/pages/MasPage"));
@@ -46,6 +47,7 @@ export default function App() {
             <Route path="productos/nuevo" element={<ProductoEditorPage />} />
             <Route path="productos/:id" element={<ProductoDetallePage />} />
             <Route path="productos/:id/editar" element={<ProductoEditorPage />} />
+            <Route path="produccion" element={<ProduccionPage />} />
             <Route path="proveedores" element={<ProveedoresPage />} />
             <Route path="configuracion" element={<ConfiguracionPage />} />
             <Route path="mas" element={<MasPage />} />

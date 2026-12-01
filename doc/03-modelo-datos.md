@@ -103,6 +103,42 @@ CHECK: exactamente uno de `insumo_id` / `sub_receta_id` no nulo.
 ### `producto_item`
 Igual a `receta_item` pero con `producto_id`, `insumo_id` / `receta_id`.
 
+### Stock (M8)
+
+`insumo.stock_minimo` REAL NULL — aviso cuando el stock baje de esto (unidad base). NULL = sin aviso.
+
+#### `produccion`
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | INTEGER PK | |
+| producto_id | INTEGER NULL | FK → producto (SET NULL si se elimina el producto) |
+| producto_nombre | TEXT | copia del nombre, para el historial |
+| cantidad | REAL | unidades del producto (> 0) |
+| fecha | TEXT | `YYYY-MM-DD` |
+| notas | TEXT NULL | |
+
+#### `movimiento_stock`
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | INTEGER PK | |
+| insumo_id | INTEGER | FK → insumo (cascade) |
+| tipo | TEXT | `compra` \| `produccion` \| `conteo` \| `merma` |
+| cantidad | REAL | unidad base; positivo entra, negativo sale |
+| fecha | TEXT | |
+| compra_id | INTEGER NULL UNIQUE | FK → compra (cascade): borrar la compra borra su entrada |
+| produccion_id | INTEGER NULL | FK → produccion (cascade): deshacer la producción devuelve el stock |
+| notas | TEXT NULL | |
+
+**Stock de un insumo** = `SUM(cantidad)` de sus movimientos. Un *conteo* guarda la diferencia
+(`real − stock actual`) para que el stock quede en lo contado.
+
+**Consumo de una producción** (`despiezar` en `src/shared/stock.ts`): para `N` unidades de un producto,
+cada insumo directo consume `N × cantidad`; cada receta consume `N × cantidad / rendimiento` de cada uno
+de sus componentes, recursivamente.
+
+### `intento_login`
+Intentos de login fallidos (ip, creado_en) para el bloqueo por fuerza bruta.
+
 ### `config`
 Pares clave/valor: `iva_tasa` (0.19), `mostrar_con_iva` (1/0).
 

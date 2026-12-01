@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
-import { and, eq, notExists } from "drizzle-orm";
+import { and, eq, isNotNull, notExists } from "drizzle-orm";
+import { requiereAviso } from "@shared/stock";
 import type { Resumen } from "@shared/tipos";
 import { authRoutes, requireAuth } from "./auth";
 import { getDb, schema } from "./db";
@@ -11,6 +12,8 @@ import { recetasRoutes } from "./routes/recetas";
 import { listarProductos, productosRoutes } from "./routes/productos";
 import { cargarContexto } from "./servicios/costos";
 import { exportarRoutes } from "./routes/exportar";
+import { produccionRoutes } from "./routes/produccion";
+import { stockPorInsumo } from "./servicios/stock";
 import { validarJson } from "./http";
 import { configSchema } from "@shared/validacion";
 import type { AppEnv } from "./types";
@@ -42,6 +45,7 @@ app.route("/insumos", insumosRoutes);
 app.route("/compras", comprasRoutes);
 app.route("/recetas", recetasRoutes);
 app.route("/productos", productosRoutes);
+app.route("/produccion", produccionRoutes);
 
 // Resumen para la pantalla de Inicio
 app.get("/resumen", async (c) => {
@@ -62,6 +66,17 @@ app.get("/resumen", async (c) => {
     ultimasCompras(c.env.DB, config.ivaTasa),
     listarProductos(db, ctx),
   ]);
+  const [stock, filasInsumos] = await Promise.all([
+    stockPorInsumo(c.env.DB),
+    db
+      .select({ id: insumo.id, nombre: insumo.nombre, unidadBase: insumo.unidadBase, stockMinimo: insumo.stockMinimo })
+      .from(insumo)
+      .where(and(eq(insumo.activo, true), isNotNull(insumo.stockMinimo))),
+  ]);
+  const insumosStockBajo = filasInsumos
+    .map((i) => ({ ...i, stockMinimo: i.stockMinimo!, stock: stock.get(i.id) ?? 0 }))
+    .filter((i) => requiereAviso(i.stock, i.stockMinimo))
+    .sort((a, b) => a.stock / a.stockMinimo - b.stock / b.stockMinimo); // lo más urgente primero
   const productosMargenBajo = listaProductos
     .filter((p) => p.activo && (p.analisis.estado === "bajo" || p.analisis.estado === "perdida"))
     .map((p) => ({
@@ -75,6 +90,7 @@ app.get("/resumen", async (c) => {
     insumosSinPrecio,
     recetas,
     productos,
+    insumosStockBajo,
     productosMargenBajo,
     ultimasCompras: ultimas,
   };

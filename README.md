@@ -25,6 +25,8 @@ npm run dev                         # http://localhost:5173
 | `npm run dev` | Front + API + BD local con recarga automática |
 | `npm run build` | Revisa tipos y genera la versión de producción en `dist/` |
 | `npm run typecheck` | Solo revisa tipos |
+| `npm test` | Pruebas unitarias de la lógica de negocio |
+| `npm run test:api` | Pruebas de la API (con `npm run dev` corriendo) |
 | `npm run db:generate` | Genera una migración SQL tras cambiar `src/worker/db/schema.ts` |
 | `npm run db:migrate:local` | Aplica migraciones a la BD local |
 | `npm run cf-typegen` | Regenera los tipos de Cloudflare tras cambiar `wrangler.jsonc` o `.dev.vars` |

@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChefHat, ChevronRight, Package, TrendingDown, TriangleAlert, Wheat, type LucideIcon } from "lucide-react";
+import { ChefHat, ChevronRight, CookingPot, Package, PackageX, TrendingDown, TriangleAlert, Wheat, type LucideIcon } from "lucide-react";
 import { unidadLabel } from "@shared/unidades";
 import type { Resumen } from "@shared/tipos";
 import { Encabezado } from "@/components/Encabezado";
@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { usePrecio } from "@/lib/config";
-import { cantidad, clp, fecha, pct, precioUnitario } from "@/lib/formato";
+import { cantidad, clp, fecha, pct, precioUnitario, stockLegible } from "@/lib/formato";
 
 export default function InicioPage() {
   const precio = usePrecio();
@@ -20,7 +20,19 @@ export default function InicioPage() {
 
   return (
     <>
-      <Encabezado titulo="Inicio" descripcion="Resumen de tu pastelería" />
+      <Encabezado
+        titulo="Inicio"
+        descripcion="Resumen de tu pastelería"
+        acciones={
+          data && data.productos > 0 && (
+            <Button asChild>
+              <Link to="/produccion">
+                <CookingPot aria-hidden="true" /> Registrar producción
+              </Link>
+            </Button>
+          )
+        }
+      />
 
       {isError && (
         <p role="alert" className="mb-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
@@ -42,6 +54,45 @@ export default function InicioPage() {
           </span>
           <ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" />
         </Link>
+      )}
+
+      {data && data.insumosStockBajo.length > 0 && (
+        <section
+          aria-labelledby="titulo-stock-bajo"
+          className="mb-4 rounded-xl border border-warning/40 bg-warning/10 p-4"
+        >
+          <h2 id="titulo-stock-bajo" className="flex items-center gap-2 font-sans text-base font-bold">
+            <PackageX className="size-5 shrink-0 text-warning" aria-hidden="true" />
+            {data.insumosStockBajo.length === 1
+              ? "1 insumo con poco stock"
+              : `${data.insumosStockBajo.length} insumos con poco stock`}
+          </h2>
+          <ul className="mt-2 space-y-1">
+            {data.insumosStockBajo.slice(0, 5).map((i) => (
+              <li key={i.id}>
+                <Link
+                  to={`/insumos/${i.id}`}
+                  className="flex items-center gap-2 rounded-md py-1 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                >
+                  <span className="flex-1 font-semibold">{i.nombre}</span>
+                  <span className="num text-sm">
+                    {i.stock <= 0 ? (
+                      <strong className="text-destructive">sin stock</strong>
+                    ) : (
+                      <>quedan <strong>{stockLegible(i.stock, i.unidadBase)}</strong></>
+                    )}{" "}
+                    <span className="text-muted-foreground">(mín. {stockLegible(i.stockMinimo, i.unidadBase)})</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {data.insumosStockBajo.length > 5 && (
+            <Link to="/insumos?f=stock" className="mt-2 inline-block text-sm font-semibold underline">
+              Ver los {data.insumosStockBajo.length}
+            </Link>
+          )}
+        </section>
       )}
 
       {data && data.productosMargenBajo.length > 0 && (

@@ -29,6 +29,12 @@ export const insumoSchema = z.object({
   categoria: z.enum(CATEGORIAS, { error: "Elige una categoría." }),
   unidadBase: z.enum(UNIDADES_BASE, { error: "Elige una unidad base." }),
   notas: textoOpcional(500),
+  /** En unidad base. null = sin aviso de stock bajo. */
+  stockMinimo: z
+    .number({ error: "Ingresa un número." })
+    .positive("Debe ser mayor que 0, o deja el campo vacío para no avisar.")
+    .max(10_000_000, "Valor demasiado alto.")
+    .nullish(),
 });
 export type InsumoInput = z.input<typeof insumoSchema>;
 
@@ -136,6 +142,33 @@ export const productoSchema = z.object({
     .refine(sinRepetidos, "Hay un componente repetido: suma las cantidades en una sola línea."),
 });
 export type ProductoInput = z.input<typeof productoSchema>;
+
+const fechaNoFutura = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Ingresa una fecha válida.")
+  .refine((f) => f <= hoy(), "La fecha no puede ser futura.");
+
+/** Ajuste manual de stock: "conteo" deja el stock en `cantidad`; "merma" resta `cantidad`. Unidad base. */
+export const ajusteStockSchema = z
+  .object({
+    modo: z.enum(["conteo", "merma"]),
+    cantidad: z.number({ error: "Ingresa la cantidad." }).min(0, "No puede ser negativa.").max(10_000_000, "Valor demasiado alto."),
+    fecha: fechaNoFutura,
+    notas: textoOpcional(300),
+  })
+  .refine((a) => a.modo === "conteo" || a.cantidad > 0, { message: "La merma debe ser mayor que 0.", path: ["cantidad"] });
+export type AjusteStockInput = z.input<typeof ajusteStockSchema>;
+
+export const produccionSchema = z.object({
+  productoId: z.number({ error: "Elige un producto." }).int().positive("Elige un producto."),
+  cantidad: z
+    .number({ error: "Ingresa cuántos hiciste." })
+    .positive("Debe ser mayor que 0.")
+    .max(100_000, "Cantidad demasiado alta."),
+  fecha: fechaNoFutura,
+  notas: textoOpcional(300),
+});
+export type ProduccionInput = z.input<typeof produccionSchema>;
 
 export const configSchema = z.object({
   ivaTasa: z

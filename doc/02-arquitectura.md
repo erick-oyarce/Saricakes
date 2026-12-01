@@ -82,6 +82,24 @@ Drizzle ORM 0.45 · Wrangler 4 · @cloudflare/vite-plugin 1.70.
   (HttpOnly, Secure en HTTPS, SameSite=Strict) de **30 días**, para no pedir login seguido en el celular.
 - `POST /api/auth/logout` borra la cookie. `GET /api/auth/me` devuelve la sesión actual.
 - Todas las rutas `/api/*` exigen la cookie, excepto `/api/health` y `/api/auth/login`.
+- **Protección contra fuerza bruta** (tabla `intento_login`):
+  - 5 intentos fallidos en 15 min desde una IP → esa IP queda bloqueada 15 min (`429` + `Retry-After`),
+    incluso con la clave correcta. Tras cada fallo se avisa cuántos intentos quedan.
+  - 100 fallos en 15 min en total (por si se rotan IPs) → bloqueo general. Es alto a propósito: un límite
+    global bajo permitiría a un atacante bloquear al usuario real.
+  - Un ingreso correcto limpia los fallos de esa IP; los registros de más de 1 día se borran solos.
+  - La IP sale de `cf-connecting-ip`, que pone Cloudflare (no falsificable en producción; en local es "local").
+  - **En producción usar una contraseña larga (12+ caracteres)**: es la defensa principal.
+
+## Pruebas
+
+| Comando | Qué prueba | Requiere |
+|---|---|---|
+| `npm test` | 60 pruebas unitarias de la lógica de negocio (`tests/unit`): unidades, IVA, precios, margen, costos con sub-recetas/ciclos/faltantes, comparación de proveedores, validaciones y formatos chilenos | nada |
+| `npm run test:api` | 29 pruebas de integración (`tests/api`): flujo insumos → recetas → productos, propagación de alzas, exportación, stock/producción y bloqueo del login. Crean sus datos con prefijo `TEST ` y los borran | `npm run dev` corriendo |
+
+> En Windows usar PowerShell/cmd (terminal por defecto de VS Code). En Git Bash, entrar con `cd "C:/Users/…"`
+> (si se entra con `cd /c/…`, Node ve la ruta con `c:` minúscula y vitest falla al cargar).
 
 ## Cálculo de costos
 
