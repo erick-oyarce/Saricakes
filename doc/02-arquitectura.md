@@ -113,9 +113,23 @@ Drizzle ORM 0.45 · Wrangler 4 · @cloudflare/vite-plugin 1.70.
   `%APPDATA%\xdg.config\.wrangler`).
 - Local: `npm run dev` (Wrangler emula Worker + D1 localmente).
 - Producción: `npm run deploy` (compila, aplica migraciones pendientes a D1 y publica el Worker).
-- **URL actual**: https://portal-pasteleria.portal-pasteleria.workers.dev
-  (el subdominio `portal-pasteleria` lo registró Wrangler en el primer deploy; se puede cambiar en
-  Cloudflare › Workers › Subdominio, o usar un dominio propio).
+- **URL actual**: https://portal-pasteleria.saricakes.workers.dev
+  (`<nombre del Worker>.<subdominio de la cuenta>.workers.dev`). El subdominio de la cuenta (`saricakes`) se
+  cambia solo desde el panel: Workers & Pages › Account details › Subdomain (lápiz); ni Wrangler 4 ni la API
+  pública permiten cambiarlo una vez creado. El cambio tarda ~2 min en propagarse y la URL anterior deja de
+  funcionar. El nombre del Worker (`name` en `wrangler.jsonc`) sí se cambia con un nuevo deploy.
+
+### Límites del plan gratuito (y qué pasa al superarlos)
+
+| Recurso | Límite diario | Al superarlo |
+|---|---|---|
+| Requests al Worker (`/api/*`) | 100.000 | Error de Cloudflare hasta las 00:00 UTC; sin cobro ni pérdida de datos |
+| Archivos estáticos (pantallas, logo, íconos) | Ilimitados | — |
+| D1: filas leídas / escritas | 5 M / 100.000 | Las consultas fallan hasta las 00:00 UTC |
+| D1: almacenamiento | 5 GB en total | No se puede escribir más |
+| Observability (logs) | 200.000 eventos | Se dejan de registrar logs ese día; la app sigue |
+
+Uso estimado con 1–2 personas: < 1.000 requests/día (~1 % del límite).
 
 ### Primer despliegue (2026-12-01)
 

@@ -5,6 +5,8 @@ recetas (con sub-recetas) y productos de venta con costo y margen que se recalcu
 
 Proyecto académico. Documentación completa en [`doc/`](doc/README.md).
 
+**En producción:** https://portal-pasteleria.saricakes.workers.dev (Cloudflare Workers, plan gratuito).
+
 ## Requisitos
 
 - Node.js 20 o superior
