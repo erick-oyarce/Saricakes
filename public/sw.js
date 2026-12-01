@@ -2,8 +2,9 @@
 // Objetivo: que la app se pueda instalar y abra rápido. NO es modo offline:
 // los datos (/api) siempre van a la red para no mostrar costos desactualizados.
 
-const CACHE = "pasteleria-v1";
-const SHELL = ["/", "/manifest.webmanifest", "/favicon.svg", "/icons/icon-192.png"];
+// Cambiar la versión hace que los celulares descarten la caché anterior (ej. íconos viejos)
+const CACHE = "saricakes-v2";
+const SHELL = ["/", "/manifest.webmanifest", "/favicon.png", "/icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)));

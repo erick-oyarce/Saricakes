@@ -109,10 +109,31 @@ Drizzle ORM 0.45 · Wrangler 4 · @cloudflare/vite-plugin 1.70.
 
 ## Despliegue
 
-- Requiere una **cuenta gratuita de Cloudflare**.
+- Requiere una **cuenta gratuita de Cloudflare** y `npx wrangler login` (sesión guardada en
+  `%APPDATA%\xdg.config\.wrangler`).
 - Local: `npm run dev` (Wrangler emula Worker + D1 localmente).
-- Producción: `npm run deploy` (aplica migraciones a D1 y publica el Worker).
-- URL gratuita del tipo `https://pasteleria.<cuenta>.workers.dev`; se puede usar dominio propio después.
+- Producción: `npm run deploy` (compila, aplica migraciones pendientes a D1 y publica el Worker).
+- **URL actual**: https://portal-pasteleria.portal-pasteleria.workers.dev
+  (el subdominio `portal-pasteleria` lo registró Wrangler en el primer deploy; se puede cambiar en
+  Cloudflare › Workers › Subdominio, o usar un dominio propio).
+
+### Primer despliegue (2026-12-01)
+
+1. `npx wrangler d1 create pasteleria` → ID en `wrangler.jsonc` (región ENAM, asignada por Cloudflare).
+2. `npx wrangler d1 migrations apply pasteleria --remote` → 12 tablas + config (IVA 19 %). BD **vacía**.
+3. `npm run build` + `npx wrangler deploy`.
+4. Secrets: `SESSION_SECRET` (aleatorio, enviado por tubería sin mostrarse), `AUTH_USER` y `AUTH_PASSWORD`
+   (los ingresa el usuario con `npx wrangler secret put …`).
+
+**Lecciones**
+- Cambiar `database_id` cambia el archivo de la BD **local** de Miniflare (`.wrangler/state/v3/d1/…`, nombre
+  derivado del ID): la base local "se vacía". Se recuperó copiando el archivo anterior al nombre nuevo
+  (queda un respaldo `*.respaldo-2026-12-01`).
+- Mientras faltaban los secrets, `TextEncoder` convertía `undefined` en `""` y un login con usuario y clave
+  vacíos entraba. Corregido: sin secrets el login responde `503` y usuario/clave vacíos se rechazan siempre.
+  Se rotó `SESSION_SECRET` para invalidar sesiones emitidas en ese intervalo.
+- Cloudflare propaga una versión nueva en segundos, no al instante: tras un deploy algunas requests aún
+  llegan a la versión anterior.
 
 ## Disponibilidad
 

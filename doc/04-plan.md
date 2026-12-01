@@ -10,7 +10,7 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ listo
 | 3 | Recetas: CRUD, sub-recetas, conversión de unidades, cálculo de costo, detección de ciclos | ✅ 2026-12-01 |
 | 4 | Productos de venta: CRUD, costo, precio sugerido y margen | ✅ 2026-12-01 |
 | 5 | Configuración (IVA), gráfico de evolución de precios, **exportar a Excel** (todo y por lista), PWA | ✅ 2026-12-01 |
-| 6 | Despliegue en Cloudflare y prueba con datos reales | ⬜ |
+| 6 | Despliegue en Cloudflare y prueba con datos reales | 🟨 publicado; falta cargar usuario/contraseña y probar con datos reales |
 
 ## Fase 1 — detalle de lo entregado
 

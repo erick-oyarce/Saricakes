@@ -15,9 +15,8 @@
     {
       "binding": "DB",
       "database_name": "pasteleria",
-      // Se reemplaza por el ID real al crear la BD en Cloudflare (fase 6):
-      //   npx wrangler d1 create pasteleria
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // Creada con: npx wrangler d1 create pasteleria (2026-12-01)
+      "database_id": "c579f6fd-86fc-4dbd-b205-614fd441809d",
       "migrations_dir": "migrations"
     }
   ],

@@ -70,9 +70,17 @@ export const authRoutes = new Hono<AppEnv>()
       );
     }
 
+    // Sin credenciales configuradas no se compara nada: TextEncoder convierte `undefined` en ""
+    // y un login con usuario y clave vacíos coincidiría (ver doc/02-arquitectura.md › Autenticación).
+    if (!c.env.AUTH_USER || !c.env.AUTH_PASSWORD || !c.env.SESSION_SECRET) {
+      console.error("Faltan secrets AUTH_USER / AUTH_PASSWORD / SESSION_SECRET");
+      return c.json({ error: "El ingreso aún no está configurado en el servidor." }, 503);
+    }
+
     const body = await c.req.json<{ usuario?: string; clave?: string }>().catch(() => null);
     const usuario = body?.usuario?.trim() ?? "";
     const clave = body?.clave ?? "";
+    if (!usuario || !clave) return c.json({ error: "Ingresa usuario y contraseña." }, 400);
 
     const [okUsuario, okClave] = await Promise.all([
       igualesSeguro(usuario, c.env.AUTH_USER),
@@ -113,7 +121,7 @@ export const authRoutes = new Hono<AppEnv>()
 /** Exige sesión válida. Deja el usuario en c.get("usuario"). */
 export const requireAuth: MiddlewareHandler<AppEnv> = async (c, next) => {
   const token = getCookie(c, COOKIE);
-  if (!token) return c.json({ error: "No autenticado." }, 401);
+  if (!token || !c.env.SESSION_SECRET) return c.json({ error: "No autenticado." }, 401);
   try {
     const payload = await verify(token, c.env.SESSION_SECRET, "HS256");
     c.set("usuario", String(payload.sub));

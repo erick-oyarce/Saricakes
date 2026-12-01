@@ -4,7 +4,6 @@ import { Eye, EyeOff, Loader2, OctagonX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Logo } from "@/components/Logo";
 import { PantallaCarga } from "@/components/PantallaCarga";
 import { useLogin, useSesion } from "@/lib/sesion";
 
@@ -33,7 +32,16 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-dvh items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
-        <Logo className="mb-8 justify-center" />
+        {/* Logo completo de la marca (1152×988 → se muestra a 260 px de ancho) */}
+        <img
+          src="/marca/saricakes-logo.webp"
+          alt="Saricakes Repostería"
+          width={260}
+          height={223}
+          className="mx-auto mb-6 h-auto w-56 sm:w-64"
+          fetchPriority="high"
+        />
+        <p className="mb-6 text-center text-sm font-semibold text-muted-foreground">Costos y recetas</p>
 
         <form
           onSubmit={enviar}

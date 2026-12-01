@@ -1,7 +1,7 @@
 {
-  "name": "Pastelería · Costos y recetas",
-  "short_name": "Pastelería",
-  "description": "Costos de materia prima, recetas y productos de la pastelería",
+  "name": "Saricakes · Costos y recetas",
+  "short_name": "Saricakes",
+  "description": "Costos de materia prima, recetas y productos de Saricakes Repostería",
   "lang": "es-CL",
   "start_url": "/",
   "scope": "/",

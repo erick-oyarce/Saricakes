@@ -1,5 +1,5 @@
 import { defineConfig } from "vitest/config";
-import { alias, root } from "./vitest.config";
+import { alias, root } from "./vitest.config.ts";
 
 // Pruebas de integración de la API. Requieren el servidor corriendo (npm run dev) y usan
 // las credenciales de .dev.vars. Crean sus propios datos con prefijo "TEST " y los borran al final.
