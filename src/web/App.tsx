@@ -7,6 +7,8 @@ import InicioPage from "@/pages/InicioPage";
 import InsumosPage from "@/pages/InsumosPage";
 import InsumoDetallePage from "@/pages/InsumoDetallePage";
 import RecetasPage from "@/pages/RecetasPage";
+import RecetaDetallePage from "@/pages/RecetaDetallePage";
+import RecetaEditorPage from "@/pages/RecetaEditorPage";
 import ProductosPage from "@/pages/ProductosPage";
 import ProveedoresPage from "@/pages/ProveedoresPage";
 import ConfiguracionPage from "@/pages/ConfiguracionPage";
@@ -31,6 +33,9 @@ export default function App() {
           <Route path="insumos" element={<InsumosPage />} />
           <Route path="insumos/:id" element={<InsumoDetallePage />} />
           <Route path="recetas" element={<RecetasPage />} />
+          <Route path="recetas/nueva" element={<RecetaEditorPage />} />
+          <Route path="recetas/:id" element={<RecetaDetallePage />} />
+          <Route path="recetas/:id/editar" element={<RecetaEditorPage />} />
           <Route path="productos" element={<ProductosPage />} />
           <Route path="proveedores" element={<ProveedoresPage />} />
           <Route path="configuracion" element={<ConfiguracionPage />} />

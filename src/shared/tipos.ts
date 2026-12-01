@@ -45,6 +45,48 @@ export type InsumoResumen = {
   > | null;
   /** Variación del precio vigente respecto a la compra anterior. */
   variacion: number | null;
+  /** Medidas caseras definidas (para usarlas en recetas). */
+  equivalencias: Partial<Record<MedidaCasera, number>>;
+};
+
+// ---------- Recetas ----------
+
+export type Uso = { tipo: "receta" | "producto"; id: number; nombre: string };
+
+export type RecetaResumen = {
+  id: number;
+  nombre: string;
+  rendimientoCantidad: number;
+  rendimientoUnidad: UnidadBase;
+  activo: boolean;
+  componentes: number;
+  /** Costo neto del lote completo (parcial si `incompleto`). */
+  costoLoteNeto: number;
+  /** Costo neto por unidad de rendimiento. */
+  costoUnitarioNeto: number;
+  incompleto: boolean;
+  /** IDs de insumos sin precio que afectan el costo. */
+  faltantes: number[];
+};
+
+export type ComponenteDetalle = {
+  tipo: "insumo" | "receta";
+  refId: number;
+  nombre: string;
+  /** Unidad base del insumo o unidad de rendimiento de la sub-receta. */
+  unidadRef: UnidadBase;
+  cantidad: number;
+  unidad: string;
+  costoNeto: number | null;
+  incompleto: boolean;
+  problema: "sin-precio" | "unidad" | "no-existe" | "ciclo" | null;
+};
+
+export type RecetaDetalle = RecetaResumen & {
+  preparacion: string | null;
+  detalle: ComponenteDetalle[];
+  faltantesNombres: { id: number; nombre: string }[];
+  usadaEn: Uso[];
 };
 
 export type Equivalencia = { unidad: MedidaCasera; cantidadBase: number };

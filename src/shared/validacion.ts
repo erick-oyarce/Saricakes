@@ -85,6 +85,35 @@ export const compraSchema = z
   });
 export type CompraInput = z.input<typeof compraSchema>;
 
+export const componenteSchema = z.object({
+  tipo: z.enum(["insumo", "receta"]),
+  refId: z.number().int().positive(),
+  cantidad: z
+    .number({ error: "Ingresa la cantidad." })
+    .positive("Debe ser mayor que 0.")
+    .max(1_000_000, "Cantidad demasiado alta."),
+  unidad: z.string().trim().min(1, "Elige la unidad."),
+});
+
+const sinRepetidos = (lista: { tipo: string; refId: number }[]) =>
+  new Set(lista.map((c) => `${c.tipo}-${c.refId}`)).size === lista.length;
+
+export const recetaSchema = z.object({
+  nombre,
+  rendimientoCantidad: z
+    .number({ error: "Ingresa cuánto rinde la receta." })
+    .positive("Debe ser mayor que 0.")
+    .max(1_000_000, "Valor demasiado alto."),
+  rendimientoUnidad: z.enum(UNIDADES_BASE, { error: "Elige la unidad del rendimiento." }),
+  preparacion: textoOpcional(5000),
+  componentes: z
+    .array(componenteSchema)
+    .min(1, "Agrega al menos un ingrediente o sub-receta.")
+    .max(100, "Máximo 100 componentes.")
+    .refine(sinRepetidos, "Hay un componente repetido: suma las cantidades en una sola línea."),
+});
+export type RecetaInput = z.input<typeof recetaSchema>;
+
 /** Convierte los errores de zod a { campo: mensaje } (primer error por campo). */
 export function erroresPorCampo(error: {
   issues: readonly { path: readonly PropertyKey[]; message: string }[];

@@ -68,6 +68,39 @@ Cuerpo de una compra:
 - `proveedorNuevo` crea el proveedor al vuelo (o reutiliza uno con el mismo nombre). No se puede enviar junto a `proveedorId`.
 - La fecha no puede ser futura. El valor es un entero en CLP.
 
+## Recetas
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/recetas` | Lista con costo del lote, costo por unidad de rendimiento, `incompleto` y `faltantes` |
+| GET | `/recetas/:id` | Detalle: componentes con costo y problema, insumos faltantes, preparación, dónde se usa |
+| POST | `/recetas` | Crear (ver cuerpo abajo) |
+| PUT | `/recetas/:id` | Editar; reemplaza todos los componentes en una transacción. 409 si cambia la unidad de rendimiento y otra receta/producto la usa |
+| PATCH | `/recetas/:id/activo` | `{activo}` |
+| DELETE | `/recetas/:id` | 409 si se usa en otras recetas o productos |
+
+Cuerpo de una receta:
+```json
+{
+  "nombre": "Galleta navideña",
+  "rendimientoCantidad": 24,
+  "rendimientoUnidad": "unidad",
+  "preparacion": "…",
+  "componentes": [
+    { "tipo": "insumo", "refId": 1, "cantidad": 2.5, "unidad": "taza" },
+    { "tipo": "receta", "refId": 3, "cantidad": 80, "unidad": "g" }
+  ]
+}
+```
+Validaciones (400 con `campos["componentes.N.campo"]`): el componente existe; la unidad es compatible con la
+unidad base del insumo (o una medida casera definida) o con la unidad de rendimiento de la sub-receta; sin
+componentes repetidos; una receta no puede usarse a sí misma ni formar ciclos (A usa B y B usa A).
+
+## Costos
+`src/shared/costos.ts` (compartido): `crearCalculadora` calcula recursivamente con memoización y detección de
+ciclos. Un componente sin precio no detiene el cálculo: suma lo conocido y marca `incompleto`, propagando los
+insumos faltantes hacia arriba (sub-receta → receta → producto). El editor del front usa la misma calculadora
+para mostrar el costo en vivo.
+
 ## Precio vigente
 Calculado en `src/worker/servicios/precios.ts` con funciones de ventana de SQLite:
 compra fijada si existe; si no, la más reciente (`fecha` desc, luego `creado_en` desc).

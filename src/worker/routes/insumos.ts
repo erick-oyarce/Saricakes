@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { and, asc, desc, eq, ne, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import {
   activoSchema,
   compraSchema,
@@ -13,6 +13,8 @@ import type { Compra, InsumoDetalle, InsumoResumen, UsoInsumo } from "@shared/ti
 import { getDb, schema, type Db } from "../db";
 import { conflicto, idParam, noEncontrado, solicitudInvalida, validarJson } from "../http";
 import { leerConfig, preciosVigentes } from "../servicios/precios";
+import { equivalenciasPorInsumo } from "../servicios/costos";
+import { buscarPorNombre } from "../nombres";
 import { proveedorPorNombre } from "./proveedores";
 import type { AppEnv } from "../types";
 
@@ -26,14 +28,8 @@ async function obtenerInsumo(db: Db, id: number) {
   return fila;
 }
 
-async function nombreDuplicado(db: Db, nombre: string, excluirId?: number) {
-  const cond = sql`lower(${insumo.nombre}) = lower(${nombre})`;
-  return db
-    .select({ id: insumo.id })
-    .from(insumo)
-    .where(excluirId ? and(cond, ne(insumo.id, excluirId)) : cond)
-    .get();
-}
+const nombreDuplicado = (db: Db, nombre: string, excluirId?: number) =>
+  buscarPorNombre(db, insumo, nombre, excluirId);
 
 async function usosDeInsumo(db: Db, id: number): Promise<UsoInsumo[]> {
   const [recetas, productos] = await Promise.all([
@@ -96,9 +92,10 @@ export const insumosRoutes = new Hono<AppEnv>()
   .get("/", async (c) => {
     const db = getDb(c.env.DB);
     const config = await leerConfig(c.env.DB);
-    const [filas, vigentes] = await Promise.all([
-      db.select().from(insumo).orderBy(asc(sql`lower(${insumo.nombre})`)),
+    const [filas, vigentes, equivs] = await Promise.all([
+      db.select().from(insumo),
       preciosVigentes(c.env.DB, config.ivaTasa),
+      equivalenciasPorInsumo(db),
     ]);
     const lista: InsumoResumen[] = filas.map((i) => {
       const v = vigentes.get(i.id);
@@ -112,8 +109,10 @@ export const insumosRoutes = new Hono<AppEnv>()
         precioFijado: i.precioFijadoCompraId != null,
         vigente: v?.compra ?? null,
         variacion: v?.variacion ?? null,
+        equivalencias: equivs.get(i.id) ?? {},
       };
     });
+    lista.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
     return c.json(lista);
   })
 

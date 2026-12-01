@@ -7,7 +7,7 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ listo
 | 0 | Requerimientos, arquitectura, modelo de datos y diseño UI (esta carpeta) | ✅ |
 | 1 | Esqueleto del proyecto: Vite + React + Hono + D1 + Drizzle, login, layout responsive | ✅ 2026-12-01 |
 | 2 | Materia prima: CRUD de insumos, proveedores, registro de compras, histórico y precio fijado | ✅ 2026-12-01 |
-| 3 | Recetas: CRUD, sub-recetas, conversión de unidades, cálculo de costo, detección de ciclos | ⬜ |
+| 3 | Recetas: CRUD, sub-recetas, conversión de unidades, cálculo de costo, detección de ciclos | ✅ 2026-12-01 |
 | 4 | Productos de venta: CRUD, costo, precio sugerido y margen | ⬜ |
 | 5 | Configuración (IVA), gráfico de evolución de precios, **exportar a Excel** (todo y por lista), PWA | ⬜ |
 | 6 | Despliegue en Cloudflare y prueba con datos reales | ⬜ |
@@ -41,6 +41,24 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ listo
   390 px y 1280 px (lista, detalle, registro de compra con cálculo en vivo, validaciones, 404).
 - **Corregido en el camino**: las clases `dark:` de shadcn se aplicaban con el modo oscuro del sistema operativo
   (`@custom-variant dark` en `index.css`); ID inválido en la URL dejaba la pantalla cargando.
+
+## Fase 3 — detalle de lo entregado
+
+- **Cálculo de costos** compartido front/API (`src/shared/costos.ts`): recursivo, con sub-recetas, medidas
+  caseras, detección de ciclos y costo "incompleto" que se propaga indicando qué insumo falta.
+- **API de recetas** (ver [06-api.md](06-api.md)) con validación por componente y guardado atómico.
+- **Lista de recetas**: costo por unidad de rendimiento, costo del lote y aviso de costo incompleto.
+- **Detalle**: costo por unidad y del lote, aviso con enlaces a los insumos sin precio, componentes con
+  costo y % de participación (barra de fondo), preparación, "usada en"; editar, duplicar, desactivar, eliminar.
+- **Editor** (nueva / editar / duplicar): selector de insumos y recetas con búsqueda, cantidad + unidad por
+  línea (incluye taza/cucharada si el insumo las tiene), **costo en vivo** por línea y total fijo abajo,
+  aviso al cerrar la pestaña con cambios sin guardar.
+- **Verificado**: 23 pruebas de API (cálculo exacto vs. cálculo a mano, sub-recetas, alza de precio
+  recalcula la receta, propagación de insumo sin precio, ciclos, auto-referencia, unidades incompatibles,
+  duplicados, eliminación en uso) y capturas en 390 px y 1280 px.
+- **Corregido en el camino**: la unicidad de nombres usaba `lower()` de SQLite, que no convierte letras con
+  tilde ni Ñ ("AZÚCAR" ≠ "azúcar"); ahora se compara en JS (`src/worker/nombres.ts`) para insumos,
+  proveedores y recetas, y las listas se ordenan con reglas del español.
 
 ### Pendiente técnico
 - El bundle pesa ~615 kB (zod + componentes): dividir por pantalla con `React.lazy` en la fase 5 junto con la PWA.

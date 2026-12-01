@@ -7,6 +7,7 @@ import { getDb, schema } from "./db";
 import { leerConfig, ultimasCompras } from "./servicios/precios";
 import { proveedoresRoutes } from "./routes/proveedores";
 import { comprasRoutes, insumosRoutes } from "./routes/insumos";
+import { recetasRoutes } from "./routes/recetas";
 import type { AppEnv } from "./types";
 
 const app = new Hono<AppEnv>().basePath("/api");
@@ -24,6 +25,7 @@ app.get("/config", async (c) => c.json(await leerConfig(c.env.DB)));
 app.route("/proveedores", proveedoresRoutes);
 app.route("/insumos", insumosRoutes);
 app.route("/compras", comprasRoutes);
+app.route("/recetas", recetasRoutes);
 
 // Resumen para la pantalla de Inicio
 app.get("/resumen", async (c) => {

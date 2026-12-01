@@ -23,6 +23,8 @@ function useInvalidar() {
     qc.invalidateQueries({ queryKey: ["resumen"] });
     qc.invalidateQueries({ queryKey: ["proveedores"] });
     if (id) qc.invalidateQueries({ queryKey: ["insumo", id] });
+    // Un cambio de precio recalcula los costos de recetas y productos
+    for (const k of ["recetas", "receta", "productos", "producto"]) qc.invalidateQueries({ queryKey: [k] });
   };
 }
 

@@ -1,21 +1,18 @@
 import { Hono } from "hono";
-import { and, asc, count, eq, ne, sql } from "drizzle-orm";
+import { count, eq, sql } from "drizzle-orm";
 import { proveedorSchema } from "@shared/validacion";
 import type { Proveedor } from "@shared/tipos";
 import { getDb, schema } from "../db";
 import { conflicto, idParam, noEncontrado, validarJson } from "../http";
+import { buscarPorNombre } from "../nombres";
 import type { AppEnv } from "../types";
 
 const { proveedor, compra } = schema;
 
-/** Busca un proveedor por nombre sin distinguir mayúsculas. */
+/** Busca un proveedor por nombre sin distinguir mayúsculas ni tildes de mayúsculas (Ñ/ñ, Á/á). */
 export async function proveedorPorNombre(db: ReturnType<typeof getDb>, nombre: string, excluirId?: number) {
-  const cond = sql`lower(${proveedor.nombre}) = lower(${nombre})`;
-  return db
-    .select({ id: proveedor.id })
-    .from(proveedor)
-    .where(excluirId ? and(cond, ne(proveedor.id, excluirId)) : cond)
-    .get();
+  const id = await buscarPorNombre(db, proveedor, nombre, excluirId);
+  return id ? { id } : undefined;
 }
 
 export const proveedoresRoutes = new Hono<AppEnv>()
@@ -30,8 +27,8 @@ export const proveedoresRoutes = new Hono<AppEnv>()
       })
       .from(proveedor)
       .leftJoin(compra, eq(compra.proveedorId, proveedor.id))
-      .groupBy(proveedor.id)
-      .orderBy(asc(sql`lower(${proveedor.nombre})`));
+      .groupBy(proveedor.id);
+    filas.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
     return c.json(filas);
   })
 
