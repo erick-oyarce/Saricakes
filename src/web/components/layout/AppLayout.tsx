@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { LogOut } from "lucide-react";
 import { toast } from "sonner";
@@ -35,7 +36,17 @@ export function AppLayout() {
         className="flex-1 outline-none pb-24 lg:pb-8"
       >
         <div className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
-          <Outlet />
+          {/* Mientras se descarga una pantalla, la navegación sigue visible */}
+          <Suspense
+            fallback={
+              <div className="space-y-4" aria-busy="true" aria-label="Cargando">
+                <Skeleton className="h-9 w-1/2" />
+                <Skeleton className="h-40 w-full rounded-xl" />
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
         </div>
       </main>
 

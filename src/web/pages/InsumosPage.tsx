@@ -13,7 +13,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { usePrecio } from "@/lib/config";
+import { BotonExcel } from "@/components/BotonExcel";
+import { useConfig, usePrecio } from "@/lib/config";
+import { exportarInsumos } from "@/lib/exportar";
 import { fecha, precioUnitario } from "@/lib/formato";
 import { useInsumos } from "@/lib/insumos";
 import { cn } from "@/lib/utils";
@@ -23,6 +25,7 @@ const normalizar = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, 
 
 export default function InsumosPage() {
   const { data, isPending, isError, refetch } = useInsumos();
+  const { data: config } = useConfig();
   const navigate = useNavigate();
   const [nuevoAbierto, setNuevoAbierto] = useState(false);
 
@@ -60,9 +63,15 @@ export default function InsumosPage() {
         descripcion="Ingredientes, envases y decoraciones con su histórico de precios"
         acciones={
           hayInsumos && (
-            <Button onClick={() => setNuevoAbierto(true)}>
-              <Plus aria-hidden="true" /> Nuevo
-            </Button>
+            <>
+              <BotonExcel
+                etiqueta="Exportar a Excel los insumos de la lista"
+                onExportar={() => exportarInsumos(filtrados, config)}
+              />
+              <Button onClick={() => setNuevoAbierto(true)}>
+                <Plus aria-hidden="true" /> Nuevo
+              </Button>
+            </>
           )
         }
       />

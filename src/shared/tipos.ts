@@ -122,6 +122,18 @@ export type InsumoDetalle = InsumoResumen & {
   usadoEn: UsoInsumo[];
 };
 
+/** Respaldo completo para exportar a Excel (GET /api/export). Montos de costo siempre netos. */
+export type Exportacion = {
+  fecha: string;
+  config: Config;
+  proveedores: Proveedor[];
+  insumos: InsumoResumen[];
+  compras: (Compra & { insumoNombre: string; unidadBase: UnidadBase })[];
+  equivalencias: (Equivalencia & { insumoNombre: string; unidadBase: UnidadBase })[];
+  recetas: (RecetaResumen & { preparacion: string | null; detalle: ComponenteDetalle[] })[];
+  productos: (ProductoResumen & { detalle: ComponenteDetalle[] })[];
+};
+
 export type Resumen = {
   insumos: number;
   insumosSinPrecio: number;

@@ -66,13 +66,13 @@ const filasItems = (recetaId: number, componentes: { tipo: string; refId: number
     orden,
   }));
 
+export function listarRecetas(ctx: Contexto): RecetaResumen[] {
+  const lista = [...ctx.recetas.values()].map((r) => resumen(ctx, r));
+  return lista.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+}
+
 export const recetasRoutes = new Hono<AppEnv>()
-  .get("/", async (c) => {
-    const ctx = await cargarContexto(getDb(c.env.DB), c.env.DB);
-    const lista = [...ctx.recetas.values()].map((r) => resumen(ctx, r));
-    lista.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
-    return c.json(lista);
-  })
+  .get("/", async (c) => c.json(listarRecetas(await cargarContexto(getDb(c.env.DB), c.env.DB))))
 
   .get("/:id", async (c) => {
     const db = getDb(c.env.DB);

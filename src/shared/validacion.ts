@@ -137,6 +137,15 @@ export const productoSchema = z.object({
 });
 export type ProductoInput = z.input<typeof productoSchema>;
 
+export const configSchema = z.object({
+  ivaTasa: z
+    .number({ error: "Ingresa la tasa de IVA." })
+    .min(0, "La tasa no puede ser negativa.")
+    .max(0.5, "La tasa debe ser menor o igual a 50 %."),
+  mostrarConIva: z.boolean(),
+});
+export type ConfigInput = z.input<typeof configSchema>;
+
 /** Convierte los errores de zod a { campo: mensaje } (primer error por campo). */
 export function erroresPorCampo(error: {
   issues: readonly { path: readonly PropertyKey[]; message: string }[];

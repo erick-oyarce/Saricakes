@@ -22,6 +22,8 @@ Respuestas JSON. Errores: `{ "error": "mensaje" }` y, en validaciones, además `
 |---|---|---|
 | GET | `/health` | Estado del servicio |
 | GET | `/config` | `{ivaTasa, mostrarConIva}` |
+| PUT | `/config` | `{ivaTasa (0–0,5), mostrarConIva}` → devuelve la config guardada |
+| GET | `/export` | Todos los datos (insumos, compras, proveedores, medidas caseras, recetas y productos con detalle y costos) para armar el Excel en el navegador |
 | GET | `/resumen` | Conteos, insumos sin precio y últimas 5 compras (pantalla Inicio) |
 
 ## Proveedores

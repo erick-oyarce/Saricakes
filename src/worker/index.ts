@@ -10,6 +10,9 @@ import { comprasRoutes, insumosRoutes } from "./routes/insumos";
 import { recetasRoutes } from "./routes/recetas";
 import { listarProductos, productosRoutes } from "./routes/productos";
 import { cargarContexto } from "./servicios/costos";
+import { exportarRoutes } from "./routes/exportar";
+import { validarJson } from "./http";
+import { configSchema } from "@shared/validacion";
 import type { AppEnv } from "./types";
 
 const app = new Hono<AppEnv>().basePath("/api");
@@ -23,6 +26,16 @@ app.use("*", requireAuth);
 
 app.get("/auth/me", (c) => c.json({ usuario: c.get("usuario") }));
 app.get("/config", async (c) => c.json(await leerConfig(c.env.DB)));
+app.put("/config", validarJson(configSchema), async (c) => {
+  const { ivaTasa, mostrarConIva } = c.req.valid("json");
+  const upsert = "INSERT INTO config (clave, valor) VALUES (?, ?) ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor";
+  await c.env.DB.batch([
+    c.env.DB.prepare(upsert).bind("iva_tasa", String(ivaTasa)),
+    c.env.DB.prepare(upsert).bind("mostrar_con_iva", mostrarConIva ? "1" : "0"),
+  ]);
+  return c.json(await leerConfig(c.env.DB));
+});
+app.route("/export", exportarRoutes);
 
 app.route("/proveedores", proveedoresRoutes);
 app.route("/insumos", insumosRoutes);

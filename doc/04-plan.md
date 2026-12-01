@@ -9,7 +9,7 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ listo
 | 2 | Materia prima: CRUD de insumos, proveedores, registro de compras, histórico y precio fijado | ✅ 2026-12-01 |
 | 3 | Recetas: CRUD, sub-recetas, conversión de unidades, cálculo de costo, detección de ciclos | ✅ 2026-12-01 |
 | 4 | Productos de venta: CRUD, costo, precio sugerido y margen | ✅ 2026-12-01 |
-| 5 | Configuración (IVA), gráfico de evolución de precios, **exportar a Excel** (todo y por lista), PWA | ⬜ |
+| 5 | Configuración (IVA), gráfico de evolución de precios, **exportar a Excel** (todo y por lista), PWA | ✅ 2026-12-01 |
 | 6 | Despliegue en Cloudflare y prueba con datos reales | ⬜ |
 
 ## Fase 1 — detalle de lo entregado
@@ -81,8 +81,25 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ listo
   en ráfaga y servir una versión vieja (síntoma: error "X is not defined" que `tsc` no muestra). Solución:
   volver a guardar el archivo o reiniciar `npm run dev`.
 
+## Fase 5 — detalle de lo entregado
+
+- **Configuración**: tasa de IVA editable y opción "mostrar costos con IVA / sin IVA" (`PUT /api/config`).
+  Al cambiar el IVA se recalculan todos los costos (los netos dependen de la tasa).
+- **Gráfico de evolución** del precio por unidad base en el detalle del insumo (desde 2 compras), según la
+  skill dataviz: línea de 2 px, marcadores con anillo, cursor + tooltip, valor rotulado al final, color
+  validado con su script; el histórico de compras funciona como tabla alternativa accesible.
+- **Exportar a Excel**: "Exportar todo" (Configuración y menú Más) con 9 hojas — Insumos, Compras, Proveedores,
+  Medidas caseras, Recetas, Componentes de recetas, Productos, Componentes de productos, Configuración —,
+  montos neto y con IVA, formatos de moneda/fecha/% y encabezado fijo. Botón "Excel" en las listas de
+  insumos, recetas y productos (exporta lo que se ve, con filtros aplicados).
+- **PWA**: instalable (manifest, íconos, service worker propio, cabeceras de caché y seguridad).
+- **Rendimiento**: pantallas con carga diferida; carga inicial 118 kB comprimido (antes 188 kB).
+- **Verificado**: API de config y export; regresión de recetas (23) y productos (21); build de producción
+  probado con `vite preview` + Chrome headless: service worker activo, 0 errores de instalabilidad, descarga
+  real de los dos Excel y lectura de su contenido (hojas, encabezados, formatos, UTF-8).
+
 ### Pendiente técnico
-- El bundle pesa ~615 kB (zod + componentes): dividir por pantalla con `React.lazy` en la fase 5 junto con la PWA.
+- ~~Bundle de 615 kB~~ → resuelto en fase 5 (carga diferida).
 - Si al instalar una dependencia nueva el `npm run dev` muestra pantalla en blanco ("Outdated Optimize Dep"),
   reiniciar el servidor (`npm run dev -- --force`).
 

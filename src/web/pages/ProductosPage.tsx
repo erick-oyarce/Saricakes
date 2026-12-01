@@ -9,7 +9,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { usePrecio } from "@/lib/config";
+import { BotonExcel } from "@/components/BotonExcel";
+import { useConfig, usePrecio } from "@/lib/config";
+import { exportarProductos } from "@/lib/exportar";
 import { clp, pct } from "@/lib/formato";
 import { useProductos } from "@/lib/productos";
 import { cn } from "@/lib/utils";
@@ -26,6 +28,7 @@ const FILTROS = [
 
 export default function ProductosPage() {
   const { data, isPending, isError, refetch } = useProductos();
+  const { data: config } = useConfig();
   const [params, setParams] = useSearchParams();
   const q = params.get("q") ?? "";
   const filtro = params.get("f") ?? "";
@@ -63,7 +66,21 @@ export default function ProductosPage() {
 
   return (
     <>
-      <Encabezado titulo="Productos" descripcion="Lo que vendes: costo, precio y margen" acciones={hay && botonNuevo("Nuevo")} />
+      <Encabezado
+        titulo="Productos"
+        descripcion="Lo que vendes: costo, precio y margen"
+        acciones={
+          hay && (
+            <>
+              <BotonExcel
+                etiqueta="Exportar a Excel los productos de la lista"
+                onExportar={() => exportarProductos(filtrados, config)}
+              />
+              {botonNuevo("Nuevo")}
+            </>
+          )
+        }
+      />
 
       {isError ? (
         <ErrorCarga onReintentar={() => refetch()} />

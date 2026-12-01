@@ -86,35 +86,36 @@ async function prepararCompra(
   };
 }
 
+/** Lista de insumos con precio vigente (la usa también la exportación a Excel). */
+export async function listarInsumos(db: Db, d1: D1Database): Promise<InsumoResumen[]> {
+  const config = await leerConfig(d1);
+  const [filas, vigentes, equivs] = await Promise.all([
+    db.select().from(insumo),
+    preciosVigentes(d1, config.ivaTasa),
+    equivalenciasPorInsumo(db),
+  ]);
+  const lista: InsumoResumen[] = filas.map((i) => {
+    const v = vigentes.get(i.id);
+    return {
+      id: i.id,
+      nombre: i.nombre,
+      categoria: i.categoria,
+      unidadBase: i.unidadBase,
+      activo: i.activo,
+      notas: i.notas,
+      precioFijado: i.precioFijadoCompraId != null,
+      vigente: v?.compra ?? null,
+      variacion: v?.variacion ?? null,
+      equivalencias: equivs.get(i.id) ?? {},
+    };
+  });
+  return lista.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+}
+
 // ---------- /api/insumos ----------
 
 export const insumosRoutes = new Hono<AppEnv>()
-  .get("/", async (c) => {
-    const db = getDb(c.env.DB);
-    const config = await leerConfig(c.env.DB);
-    const [filas, vigentes, equivs] = await Promise.all([
-      db.select().from(insumo),
-      preciosVigentes(c.env.DB, config.ivaTasa),
-      equivalenciasPorInsumo(db),
-    ]);
-    const lista: InsumoResumen[] = filas.map((i) => {
-      const v = vigentes.get(i.id);
-      return {
-        id: i.id,
-        nombre: i.nombre,
-        categoria: i.categoria,
-        unidadBase: i.unidadBase,
-        activo: i.activo,
-        notas: i.notas,
-        precioFijado: i.precioFijadoCompraId != null,
-        vigente: v?.compra ?? null,
-        variacion: v?.variacion ?? null,
-        equivalencias: equivs.get(i.id) ?? {},
-      };
-    });
-    lista.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
-    return c.json(lista);
-  })
+  .get("/", async (c) => c.json(await listarInsumos(getDb(c.env.DB), c.env.DB)))
 
   .get("/:id", async (c) => {
     const db = getDb(c.env.DB);

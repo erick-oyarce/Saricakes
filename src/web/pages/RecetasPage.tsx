@@ -11,7 +11,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { usePrecio } from "@/lib/config";
+import { BotonExcel } from "@/components/BotonExcel";
+import { useConfig, usePrecio } from "@/lib/config";
+import { exportarRecetas } from "@/lib/exportar";
 import { clp, numero, precioUnitario } from "@/lib/formato";
 import { porUnidad, useRecetas } from "@/lib/recetas";
 import { cn } from "@/lib/utils";
@@ -21,6 +23,7 @@ const normalizar = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, 
 
 export default function RecetasPage() {
   const { data, isPending, isError, refetch } = useRecetas();
+  const { data: config } = useConfig();
   const [params, setParams] = useSearchParams();
   const q = params.get("q") ?? "";
   const verInactivas = params.get("inactivas") === "1";
@@ -53,7 +56,17 @@ export default function RecetasPage() {
       <Encabezado
         titulo="Recetas"
         descripcion="Preparaciones con su costo por lote y por unidad"
-        acciones={hay && botonNueva("Nueva")}
+        acciones={
+          hay && (
+            <>
+              <BotonExcel
+                etiqueta="Exportar a Excel las recetas de la lista"
+                onExportar={() => exportarRecetas(filtradas, config)}
+              />
+              {botonNueva("Nueva")}
+            </>
+          )
+        }
       />
 
       {isError ? (

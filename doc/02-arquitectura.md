@@ -30,8 +30,8 @@
 | UI | **Tailwind CSS** + componentes **shadcn/ui** | Diseño limpio y responsive (mobile-first) sin mucho esfuerzo. |
 | Datos en el front | **TanStack Query** | Caché y refresco de datos tras cada cambio. |
 | Gráficos | **Recharts** | Evolución de precios de un insumo. |
-| Excel | **ExcelJS** | Genera `.xlsx` con varias hojas, formato moneda y filtros. Se ejecuta **en el navegador** (ver Exportación). |
-| Celular | **PWA** (vite-plugin-pwa) | Se puede "instalar" en la pantalla de inicio del teléfono y abre como app, sin tiendas. |
+| Excel | **write-excel-file** | Genera `.xlsx` con varias hojas, formato moneda/fecha/% y encabezado fijo, **en el navegador** (ver Exportación). Se eligió sobre ExcelJS por estar mantenida y tener una sola dependencia (fflate). |
+| Celular | **PWA** (manifest + service worker propio) | Se puede "instalar" en la pantalla de inicio del teléfono y abre como app, sin tiendas. |
 
 > Los límites del plan gratuito se verificarán al momento de implementar.
 
@@ -41,19 +41,21 @@
 /
 ├── doc/                      # esta documentación
 ├── index.html                # entrada del front
-├── public/                   # archivos estáticos (favicon)
+├── public/                   # estáticos: favicon, íconos PWA, manifest, sw.js, _headers
 ├── src/
 │   ├── worker/               # API (Hono) — corre en Cloudflare Workers
-│   │   ├── index.ts          # rutas /api/*
+│   │   ├── index.ts          # app, /config, /resumen y montaje de rutas
 │   │   ├── auth.ts           # login + cookie de sesión
-│   │   ├── costing.ts        # (fase 3) cálculo de costos recursivo
+│   │   ├── routes/           # insumos+compras, proveedores, recetas, productos, exportar
+│   │   ├── servicios/        # precios vigentes (SQL) y contexto de costos
+│   │   ├── nombres.ts        # unicidad de nombres (sin distinguir mayúsculas, con tildes/ñ)
 │   │   └── db/schema.ts      # esquema Drizzle
-│   ├── shared/               # conversión de unidades y constantes (front + API)
+│   ├── shared/               # front + API: unidades, validación (zod), costos, precios, tipos
 │   └── web/                  # front React
 │       ├── components/ui/    # componentes shadcn/ui (ajustados a 44 px táctiles)
-│       ├── components/layout # barra lateral / barra inferior
-│       ├── lib/              # cliente API, sesión, utilidades
-│       └── pages/            # una página por pantalla
+│       ├── components/       # layout, formularios, componentes de recetas/productos, gráfico
+│       ├── lib/              # cliente API, consultas, formato, calculadora, exportar a Excel
+│       └── pages/            # una página por pantalla (carga diferida)
 ├── migrations/               # SQL generado por drizzle-kit (+ datos iniciales)
 ├── wrangler.jsonc            # configuración de Cloudflare (Worker, assets, D1)
 ├── vite.config.ts
@@ -104,10 +106,33 @@ Drizzle ORM 0.45 · Wrangler 4 · @cloudflare/vite-plugin 1.70.
 ## Exportación a Excel
 
 - `GET /api/export` devuelve todos los datos en JSON (incluye costos calculados).
-- El **navegador** arma el `.xlsx` con ExcelJS y lo descarga.
+- El **navegador** arma el `.xlsx` con write-excel-file y lo descarga.
   Motivo: el plan gratuito de Workers limita el CPU por request (~10 ms); generar el Excel en el
   servidor podría excederlo. En el navegador no hay ese límite.
-- ExcelJS se carga solo al presionar "Exportar" (import dinámico), para no hacer más lenta la app.
+- La librería se carga solo al presionar "Exportar" (import dinámico, ~20 kB comprimido), para no hacer más lenta la app.
+
+## PWA (instalable en el celular)
+
+- `public/manifest.webmanifest`: nombre, colores, íconos (192/512, normales y "maskable" para Android) y accesos
+  directos a Insumos, Recetas y Productos. `apple-touch-icon` para iOS. Íconos generados desde el SVG del logo.
+- `public/sw.js` (service worker propio, sin plugin): guarda la app para abrirla rápido.
+  **No es modo offline**: las rutas `/api` siempre van a la red para no mostrar costos desactualizados.
+  Assets con hash → primero caché; navegación → primero red, con la app guardada como respaldo si no hay conexión.
+- Solo se registra en producción (en desarrollo interferiría con la recarga de Vite).
+- `public/_headers`: `sw.js` y el manifest sin caché (para que las actualizaciones lleguen), assets con caché de
+  1 año (`immutable`) y cabeceras de seguridad (`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`).
+- Verificado con Chrome sobre el build de producción: service worker activo y **sin errores de instalabilidad**.
+
+## Rendimiento
+
+- Cada pantalla se carga bajo demanda (`React.lazy`): carga inicial ~118 kB comprimido (antes ~188 kB).
+- Recharts (gráfico, ~121 kB comprimido) y write-excel-file (~20 kB) se descargan solo cuando se usan.
+
+## Seguridad de dependencias
+
+- `npm audit` reporta 4 alertas moderadas de **esbuild antiguo dentro de drizzle-kit** (herramienta de desarrollo
+  para generar migraciones). No llega a producción ni levanta servidor; el "arreglo" automático bajaría drizzle-kit
+  a una versión de 2023, así que se deja hasta que drizzle-kit actualice.
 
 ## Respaldos
 

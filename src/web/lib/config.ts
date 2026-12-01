@@ -1,4 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { ConfigInput } from "@shared/validacion";
 import { IVA_POR_DEFECTO, paraMostrar } from "@shared/precios";
 import type { Config } from "@shared/tipos";
 import { api } from "./api";
@@ -8,6 +9,18 @@ export function useConfig() {
     queryKey: ["config"],
     queryFn: () => api.get<Config>("/config"),
     staleTime: 5 * 60_000,
+  });
+}
+
+/** Cambiar el IVA recalcula todos los costos (los netos dependen de la tasa): se refresca todo. */
+export function useGuardarConfig() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (datos: ConfigInput) => api.put<Config>("/config", datos),
+    onSuccess: (cfg) => {
+      qc.setQueryData(["config"], cfg);
+      qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== "config" && q.queryKey[0] !== "sesion" });
+    },
   });
 }
 

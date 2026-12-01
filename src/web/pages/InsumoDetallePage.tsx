@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 import {
@@ -39,6 +39,9 @@ import { cantidad, clp, fecha, numero, precioUnitario } from "@/lib/formato";
 import { useActivoInsumo, useEliminarCompra, useEliminarInsumo, useFijarPrecio, useInsumo } from "@/lib/insumos";
 import { cn } from "@/lib/utils";
 import NoEncontradoPage from "./NoEncontradoPage";
+
+// Recharts es pesado: se carga solo cuando hay gráfico que mostrar
+const GraficoPrecios = lazy(() => import("@/components/insumos/GraficoPrecios"));
 import { ErrorCarga } from "./InsumosPage";
 
 export default function InsumoDetallePage() {
@@ -189,7 +192,19 @@ function Detalle({ insumo }: { insumo: InsumoDetalle }) {
         </Button>
       </section>
 
-      {/* Histórico */}
+      {/* Evolución (desde 2 compras; con menos, la lista basta) */}
+      {insumo.compras.length >= 2 && (
+        <section aria-labelledby="titulo-evolucion" className="mt-6">
+          <h2 id="titulo-evolucion" className="mb-3 text-lg">
+            Evolución del precio
+          </h2>
+          <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl" />}>
+            <GraficoPrecios compras={insumo.compras} unidadBase={insumo.unidadBase} />
+          </Suspense>
+        </section>
+      )}
+
+      {/* Histórico (también es la tabla alternativa del gráfico) */}
       <section aria-labelledby="titulo-historico" className="mt-6">
         <h2 id="titulo-historico" className="mb-3 text-lg">
           Histórico de compras

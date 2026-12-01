@@ -15,22 +15,22 @@ export async function proveedorPorNombre(db: ReturnType<typeof getDb>, nombre: s
   return id ? { id } : undefined;
 }
 
+export async function listarProveedores(db: ReturnType<typeof getDb>): Promise<Proveedor[]> {
+  const filas: Proveedor[] = await db
+    .select({
+      id: proveedor.id,
+      nombre: proveedor.nombre,
+      notas: proveedor.notas,
+      compras: count(compra.id),
+    })
+    .from(proveedor)
+    .leftJoin(compra, eq(compra.proveedorId, proveedor.id))
+    .groupBy(proveedor.id);
+  return filas.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+}
+
 export const proveedoresRoutes = new Hono<AppEnv>()
-  .get("/", async (c) => {
-    const db = getDb(c.env.DB);
-    const filas: Proveedor[] = await db
-      .select({
-        id: proveedor.id,
-        nombre: proveedor.nombre,
-        notas: proveedor.notas,
-        compras: count(compra.id),
-      })
-      .from(proveedor)
-      .leftJoin(compra, eq(compra.proveedorId, proveedor.id))
-      .groupBy(proveedor.id);
-    filas.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
-    return c.json(filas);
-  })
+  .get("/", async (c) => c.json(await listarProveedores(getDb(c.env.DB))))
 
   .post("/", validarJson(proveedorSchema), async (c) => {
     const db = getDb(c.env.DB);
