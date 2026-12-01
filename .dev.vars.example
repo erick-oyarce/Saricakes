@@ -1,0 +1,9 @@
+# Copia este archivo como .dev.vars para desarrollo local (no se sube al repositorio).
+# En producción se configuran como secrets:  npx wrangler secret put AUTH_USER  (etc.)
+
+# Usuario y contraseña del único login de la plataforma
+AUTH_USER=pasteleria
+AUTH_PASSWORD=cambiar-esta-clave
+
+# Clave para firmar la cookie de sesión (texto largo y aleatorio)
+SESSION_SECRET=cambiar-por-un-texto-largo-y-aleatorio

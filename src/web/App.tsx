@@ -1,0 +1,41 @@
+import { Navigate, Outlet, Route, Routes, useLocation } from "react-router";
+import { AppLayout } from "@/components/layout/AppLayout";
+import { PantallaCarga } from "@/components/PantallaCarga";
+import { useSesion } from "@/lib/sesion";
+import LoginPage from "@/pages/LoginPage";
+import InicioPage from "@/pages/InicioPage";
+import InsumosPage from "@/pages/InsumosPage";
+import RecetasPage from "@/pages/RecetasPage";
+import ProductosPage from "@/pages/ProductosPage";
+import ProveedoresPage from "@/pages/ProveedoresPage";
+import ConfiguracionPage from "@/pages/ConfiguracionPage";
+import MasPage from "@/pages/MasPage";
+import NoEncontradoPage from "@/pages/NoEncontradoPage";
+
+function RequiereSesion() {
+  const { data: sesion, isPending } = useSesion();
+  const location = useLocation();
+  if (isPending) return <PantallaCarga />;
+  if (!sesion) return <Navigate to="/login" replace state={{ desde: location.pathname }} />;
+  return <Outlet />;
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route element={<RequiereSesion />}>
+        <Route element={<AppLayout />}>
+          <Route index element={<InicioPage />} />
+          <Route path="insumos" element={<InsumosPage />} />
+          <Route path="recetas" element={<RecetasPage />} />
+          <Route path="productos" element={<ProductosPage />} />
+          <Route path="proveedores" element={<ProveedoresPage />} />
+          <Route path="configuracion" element={<ConfiguracionPage />} />
+          <Route path="mas" element={<MasPage />} />
+          <Route path="*" element={<NoEncontradoPage />} />
+        </Route>
+      </Route>
+    </Routes>
+  );
+}

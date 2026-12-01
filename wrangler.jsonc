@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "portal-pasteleria",
+  "main": "./src/worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    // El front (React) se sirve como archivos estáticos; cualquier ruta desconocida
+    // devuelve index.html para que React Router la resuelva.
+    "not_found_handling": "single-page-application",
+    // Las rutas /api/* siempre las atiende el Worker (Hono).
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pasteleria",
+      // Se reemplaza por el ID real al crear la BD en Cloudflare (fase 6):
+      //   npx wrangler d1 create pasteleria
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": { "enabled": true }
+}
