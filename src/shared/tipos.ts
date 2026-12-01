@@ -1,5 +1,6 @@
 // Tipos de las respuestas de la API (compartidos front/API).
 import type { Categoria, MedidaCasera, UnidadBase } from "./unidades";
+import type { AnalisisPrecio } from "./precios";
 
 export type Config = {
   ivaTasa: number;
@@ -82,6 +83,28 @@ export type ComponenteDetalle = {
   problema: "sin-precio" | "unidad" | "no-existe" | "ciclo" | null;
 };
 
+// ---------- Productos ----------
+
+export type ProductoResumen = {
+  id: number;
+  nombre: string;
+  descripcion: string | null;
+  activo: boolean;
+  componentes: number;
+  precioVenta: number | null;
+  precioVentaIncluyeIva: boolean;
+  margenObjetivo: number | null;
+  costoNeto: number;
+  incompleto: boolean;
+  faltantes: number[];
+  analisis: AnalisisPrecio;
+};
+
+export type ProductoDetalle = ProductoResumen & {
+  detalle: ComponenteDetalle[];
+  faltantesNombres: { id: number; nombre: string }[];
+};
+
 export type RecetaDetalle = RecetaResumen & {
   preparacion: string | null;
   detalle: ComponenteDetalle[];
@@ -104,6 +127,8 @@ export type Resumen = {
   insumosSinPrecio: number;
   recetas: number;
   productos: number;
+  /** Productos activos con margen bajo el objetivo o con pérdida. */
+  productosMargenBajo: { id: number; nombre: string; estado: "bajo" | "perdida"; margenReal: number | null }[];
   ultimasCompras: (Pick<Compra, "id" | "fecha" | "cantidad" | "unidad" | "valor" | "incluyeIva" | "precioBaseNeto"> & {
     insumoId: number;
     insumoNombre: string;

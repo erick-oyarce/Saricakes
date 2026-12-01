@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChefHat, ChevronRight, Package, TriangleAlert, Wheat, type LucideIcon } from "lucide-react";
+import { ChefHat, ChevronRight, Package, TrendingDown, TriangleAlert, Wheat, type LucideIcon } from "lucide-react";
 import { unidadLabel } from "@shared/unidades";
 import type { Resumen } from "@shared/tipos";
 import { Encabezado } from "@/components/Encabezado";
@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { usePrecio } from "@/lib/config";
-import { cantidad, clp, fecha, precioUnitario } from "@/lib/formato";
+import { cantidad, clp, fecha, pct, precioUnitario } from "@/lib/formato";
 
 export default function InicioPage() {
   const precio = usePrecio();
@@ -39,6 +39,29 @@ export default function InicioPage() {
               {data.insumosSinPrecio} {data.insumosSinPrecio === 1 ? "insumo" : "insumos"} sin precio.
             </strong>{" "}
             Registra una compra para poder calcular costos.
+          </span>
+          <ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" />
+        </Link>
+      )}
+
+      {data && data.productosMargenBajo.length > 0 && (
+        <Link
+          to="/productos?f=alerta"
+          className="mb-4 flex items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 outline-none hover:bg-destructive/10 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          <TrendingDown className="size-5 shrink-0 text-destructive" aria-hidden="true" />
+          <span className="flex-1">
+            <strong>
+              {data.productosMargenBajo.length}{" "}
+              {data.productosMargenBajo.length === 1 ? "producto con margen" : "productos con margen"} bajo el objetivo
+            </strong>
+            <span className="block text-sm text-muted-foreground">
+              {data.productosMargenBajo
+                .slice(0, 3)
+                .map((p) => `${p.nombre}${p.estado === "perdida" ? " (pérdida)" : p.margenReal != null ? ` (${pct(p.margenReal)})` : ""}`)
+                .join(" · ")}
+              {data.productosMargenBajo.length > 3 && " · …"}
+            </span>
           </span>
           <ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" />
         </Link>

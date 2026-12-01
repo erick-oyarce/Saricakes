@@ -114,6 +114,29 @@ export const recetaSchema = z.object({
 });
 export type RecetaInput = z.input<typeof recetaSchema>;
 
+export const productoSchema = z.object({
+  nombre,
+  descripcion: textoOpcional(1000),
+  precioVenta: z
+    .number({ error: "Ingresa un precio válido." })
+    .int("El precio debe ser un número entero (sin decimales).")
+    .min(0, "El precio no puede ser negativo.")
+    .max(100_000_000, "Precio demasiado alto.")
+    .nullish(),
+  precioVentaIncluyeIva: z.boolean(),
+  margenObjetivo: z
+    .number({ error: "Ingresa un porcentaje válido." })
+    .min(0, "El margen no puede ser negativo.")
+    .max(0.95, "El margen objetivo debe ser menor a 95 %.")
+    .nullish(),
+  componentes: z
+    .array(componenteSchema)
+    .min(1, "Agrega al menos una receta, insumo o envase.")
+    .max(100, "Máximo 100 componentes.")
+    .refine(sinRepetidos, "Hay un componente repetido: suma las cantidades en una sola línea."),
+});
+export type ProductoInput = z.input<typeof productoSchema>;
+
 /** Convierte los errores de zod a { campo: mensaje } (primer error por campo). */
 export function erroresPorCampo(error: {
   issues: readonly { path: readonly PropertyKey[]; message: string }[];

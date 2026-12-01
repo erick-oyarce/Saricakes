@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
-import { ArrowLeft, ChefHat, Copy, EllipsisVertical, Package, Pencil, Power, Trash2, TriangleAlert, Wheat } from "lucide-react";
+import { ArrowLeft, ChefHat, Copy, EllipsisVertical, Package, Pencil, Power, Trash2 } from "lucide-react";
 import { unidadLabel } from "@shared/unidades";
-import type { ComponenteDetalle, RecetaDetalle } from "@shared/tipos";
+import type { RecetaDetalle } from "@shared/tipos";
 import { Confirmar } from "@/components/Confirmar";
+import { AvisoIncompleto, ListaComponentes } from "@/components/componentes/ListaComponentes";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,17 +18,10 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api";
 import { usePrecio } from "@/lib/config";
-import { cantidad, clp, numero, precioUnitario } from "@/lib/formato";
+import { clp, numero, precioUnitario } from "@/lib/formato";
 import { porUnidad, useActivoReceta, useEliminarReceta, useReceta } from "@/lib/recetas";
 import NoEncontradoPage from "./NoEncontradoPage";
 import { ErrorCarga } from "./InsumosPage";
-
-const PROBLEMA: Record<NonNullable<ComponenteDetalle["problema"]>, string> = {
-  "sin-precio": "sin precio",
-  unidad: "unidad no compatible",
-  "no-existe": "ya no existe",
-  ciclo: "ciclo entre recetas",
-};
 
 export default function RecetaDetallePage() {
   const id = Number(useParams().id);
@@ -134,26 +128,8 @@ function Detalle({ receta: r }: { receta: RecetaDetalle }) {
           <span className="num font-semibold text-foreground">{clp(precio.mostrar(r.costoLoteNeto))}</span>
         </p>
         {r.incompleto && (
-          <div role="note" className="mt-4 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
-            <p className="flex items-center gap-1.5 font-semibold text-warning">
-              <TriangleAlert className="size-4" aria-hidden="true" /> Costo incompleto
-            </p>
-            {r.faltantesNombres.length > 0 ? (
-              <p className="mt-1">
-                Falta el precio de:{" "}
-                {r.faltantesNombres.map((f, i) => (
-                  <span key={f.id}>
-                    {i > 0 && ", "}
-                    <Link to={`/insumos/${f.id}`} className="font-semibold underline underline-offset-2">
-                      {f.nombre}
-                    </Link>
-                  </span>
-                ))}
-                . Registra una compra para completar el costo.
-              </p>
-            ) : (
-              <p className="mt-1">Algún componente tiene un problema (revisa la lista).</p>
-            )}
+          <div className="mt-4">
+            <AvisoIncompleto faltantes={r.faltantesNombres} />
           </div>
         )}
       </section>
@@ -163,58 +139,7 @@ function Detalle({ receta: r }: { receta: RecetaDetalle }) {
         <h2 id="titulo-comp" className="mb-3 text-lg">
           Componentes
         </h2>
-        <ul className="divide-y overflow-hidden rounded-xl border bg-card">
-          {r.detalle.map((c) => {
-            const pct = c.costoNeto != null && r.costoLoteNeto > 0 ? c.costoNeto / r.costoLoteNeto : null;
-            return (
-              <li key={`${c.tipo}-${c.refId}`} className="relative px-4 py-3">
-                {/* Barra de participación en el costo (decorativa; el % va en texto) */}
-                {pct != null && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-y-0 left-0 bg-accent"
-                    style={{ width: `${Math.min(100, pct * 100)}%` }}
-                  />
-                )}
-                <div className="relative flex items-center gap-3">
-                  {c.tipo === "insumo" ? (
-                    <Wheat className="size-5 shrink-0 text-primary" aria-hidden="true" />
-                  ) : (
-                    <ChefHat className="size-5 shrink-0 text-primary" aria-hidden="true" />
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <Link
-                      to={`/${c.tipo === "insumo" ? "insumos" : "recetas"}/${c.refId}`}
-                      className="font-semibold underline-offset-2 hover:underline"
-                    >
-                      {c.nombre}
-                    </Link>
-                    <p className="text-sm text-muted-foreground">
-                      {cantidad(c.cantidad, c.unidad)}
-                      {c.tipo === "receta" && " · sub-receta"}
-                      {c.problema && (
-                        <span className="ml-1 inline-flex items-center gap-1 font-semibold text-warning">
-                          <TriangleAlert className="size-3.5" aria-hidden="true" /> {PROBLEMA[c.problema]}
-                        </span>
-                      )}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="num font-semibold">
-                      {c.costoNeto != null ? clp(precio.mostrar(c.costoNeto)) : "—"}
-                      {c.incompleto && c.costoNeto != null && <span className="text-warning"> *</span>}
-                    </p>
-                    {pct != null && (
-                      <p className="num text-xs text-muted-foreground">
-                        {new Intl.NumberFormat("es-CL", { maximumFractionDigits: 0 }).format(pct * 100)} %
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <ListaComponentes detalle={r.detalle} totalNeto={r.costoLoteNeto} />
       </section>
 
       {r.preparacion && (

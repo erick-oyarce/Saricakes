@@ -8,6 +8,8 @@ import { leerConfig, ultimasCompras } from "./servicios/precios";
 import { proveedoresRoutes } from "./routes/proveedores";
 import { comprasRoutes, insumosRoutes } from "./routes/insumos";
 import { recetasRoutes } from "./routes/recetas";
+import { listarProductos, productosRoutes } from "./routes/productos";
+import { cargarContexto } from "./servicios/costos";
 import type { AppEnv } from "./types";
 
 const app = new Hono<AppEnv>().basePath("/api");
@@ -26,13 +28,14 @@ app.route("/proveedores", proveedoresRoutes);
 app.route("/insumos", insumosRoutes);
 app.route("/compras", comprasRoutes);
 app.route("/recetas", recetasRoutes);
+app.route("/productos", productosRoutes);
 
 // Resumen para la pantalla de Inicio
 app.get("/resumen", async (c) => {
   const db = getDb(c.env.DB);
   const { insumo, compra, receta, producto } = schema;
-  const config = await leerConfig(c.env.DB);
-  const [insumos, insumosSinPrecio, recetas, productos, ultimas] = await Promise.all([
+  const [config, ctx] = await Promise.all([leerConfig(c.env.DB), cargarContexto(db, c.env.DB)]);
+  const [insumos, insumosSinPrecio, recetas, productos, ultimas, listaProductos] = await Promise.all([
     db.$count(insumo),
     db.$count(
       insumo,
@@ -44,8 +47,24 @@ app.get("/resumen", async (c) => {
     db.$count(receta),
     db.$count(producto),
     ultimasCompras(c.env.DB, config.ivaTasa),
+    listarProductos(db, ctx),
   ]);
-  const resumen: Resumen = { insumos, insumosSinPrecio, recetas, productos, ultimasCompras: ultimas };
+  const productosMargenBajo = listaProductos
+    .filter((p) => p.activo && (p.analisis.estado === "bajo" || p.analisis.estado === "perdida"))
+    .map((p) => ({
+      id: p.id,
+      nombre: p.nombre,
+      estado: p.analisis.estado as "bajo" | "perdida",
+      margenReal: p.analisis.margenReal,
+    }));
+  const resumen: Resumen = {
+    insumos,
+    insumosSinPrecio,
+    recetas,
+    productos,
+    productosMargenBajo,
+    ultimasCompras: ultimas,
+  };
   return c.json(resumen);
 });
 

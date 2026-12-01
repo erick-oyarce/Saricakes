@@ -18,9 +18,10 @@ const precioFmt = [0, 2, 3].map(
     }),
 );
 
-/** Precio unitario con decimales según magnitud: $1.190 · $11,90 · $0,925 */
+/** Precio unitario con decimales según magnitud: $1.190 · $11,90 · $0,925 · $50 (sin ",00" si es entero) */
 export function precioUnitario(n: number): string {
-  return precioFmt[n >= 100 ? 0 : n >= 1 ? 1 : 2].format(n);
+  const entero = Math.abs(n - Math.round(n)) < 0.005;
+  return precioFmt[n >= 100 || (n >= 1 && entero) ? 0 : n >= 1 ? 1 : 2].format(n);
 }
 
 const numFmt = new Intl.NumberFormat("es-CL", { maximumFractionDigits: 3 });
@@ -44,6 +45,11 @@ export function fecha(iso: string): string {
 export function porcentaje(v: number): string {
   const abs = new Intl.NumberFormat("es-CL", { maximumFractionDigits: 1 }).format(Math.abs(v * 100));
   return `${v > 0 ? "+" : v < 0 ? "−" : ""}${abs} %`;
+}
+
+/** 66 % · 12,5 % (sin signo) */
+export function pct(v: number): string {
+  return `${new Intl.NumberFormat("es-CL", { maximumFractionDigits: 1 }).format(v * 100)} %`;
 }
 
 /** Fecha de hoy (local) en formato YYYY-MM-DD. */

@@ -1,7 +1,13 @@
 import { asc } from "drizzle-orm";
-import { crearCalculadora, detectarCiclo, type Componente, type InsumoParaCosto } from "@shared/costos";
+import {
+  crearCalculadora,
+  detectarCiclo,
+  type Componente,
+  type CostoComponente,
+  type InsumoParaCosto,
+} from "@shared/costos";
 import { aUnidadBase, unidadLabel, type MedidaCasera, type UnidadBase } from "@shared/unidades";
-import type { Config } from "@shared/tipos";
+import type { ComponenteDetalle, Config } from "@shared/tipos";
 import { schema, type Db } from "../db";
 import { leerConfig, preciosVigentes } from "./precios";
 
@@ -81,6 +87,31 @@ export async function cargarContexto(db: Db, d1: D1Database) {
 }
 
 export type Contexto = Awaited<ReturnType<typeof cargarContexto>>;
+
+/** Detalle por línea (nombre, unidad de referencia, costo y problema) para recetas y productos. */
+export function detallarComponentes(
+  ctx: Contexto,
+  componentes: Componente[],
+  costo: { componentes: CostoComponente[] } | null,
+): ComponenteDetalle[] {
+  return componentes.map((comp, i) => {
+    const ins = comp.tipo === "insumo" ? ctx.insumos.get(comp.refId) : undefined;
+    const rec = comp.tipo === "receta" ? ctx.recetas.get(comp.refId) : undefined;
+    const cc = costo?.componentes[i];
+    return {
+      ...comp,
+      nombre: ins?.nombre ?? rec?.nombre ?? "(eliminado)",
+      unidadRef: ins?.unidadBase ?? rec?.rendimientoUnidad ?? "unidad",
+      costoNeto: cc?.costoNeto ?? null,
+      incompleto: cc?.incompleto ?? true,
+      // problema puede ser null (sin problema); solo es "ciclo" si no hubo cálculo
+      problema: cc ? cc.problema : "ciclo",
+    };
+  });
+}
+
+export const nombresFaltantes = (ctx: Contexto, ids: number[]) =>
+  ids.map((id) => ({ id, nombre: ctx.insumos.get(id)?.nombre ?? "?" }));
 
 /**
  * Valida componentes de una receta o producto: que existan, unidades compatibles y sin ciclos.

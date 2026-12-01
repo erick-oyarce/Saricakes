@@ -2,10 +2,17 @@ import { Hono } from "hono";
 import { eq, sql } from "drizzle-orm";
 import { buscarPorNombre } from "../nombres";
 import { activoSchema, recetaSchema } from "@shared/validacion";
-import type { ComponenteDetalle, RecetaDetalle, RecetaResumen, Uso } from "@shared/tipos";
+import type { RecetaDetalle, RecetaResumen, Uso } from "@shared/tipos";
 import { getDb, schema, type Db } from "../db";
 import { conflicto, idParam, noEncontrado, validarJson } from "../http";
-import { cargarContexto, validarComponentes, type Contexto, type RecetaCargada } from "../servicios/costos";
+import {
+  cargarContexto,
+  detallarComponentes,
+  nombresFaltantes,
+  validarComponentes,
+  type Contexto,
+  type RecetaCargada,
+} from "../servicios/costos";
 import type { AppEnv } from "../types";
 
 const { receta, recetaItem, producto, productoItem } = schema;
@@ -75,28 +82,11 @@ export const recetasRoutes = new Hono<AppEnv>()
     if (!r) noEncontrado("La receta");
 
     const costo = ctx.calc.costoReceta(id);
-    const detalle: ComponenteDetalle[] = r.componentes.map((comp, i) => {
-      const ref = comp.tipo === "insumo" ? ctx.insumos.get(comp.refId) : ctx.recetas.get(comp.refId);
-      const cc = costo?.componentes[i];
-      return {
-        ...comp,
-        nombre: ref?.nombre ?? "(eliminado)",
-        unidadRef:
-          comp.tipo === "insumo"
-            ? (ctx.insumos.get(comp.refId)?.unidadBase ?? "g")
-            : (ctx.recetas.get(comp.refId)?.rendimientoUnidad ?? "unidad"),
-        costoNeto: cc?.costoNeto ?? null,
-        incompleto: cc?.incompleto ?? true,
-        // ojo: problema puede ser null (sin problema); solo es "ciclo" si no hubo cálculo
-        problema: cc ? cc.problema : "ciclo",
-      };
-    });
-
     const res: RecetaDetalle = {
       ...resumen(ctx, r),
       preparacion: r.preparacion,
-      detalle,
-      faltantesNombres: (costo?.faltantes ?? []).map((fid) => ({ id: fid, nombre: ctx.insumos.get(fid)?.nombre ?? "?" })),
+      detalle: detallarComponentes(ctx, r.componentes, costo),
+      faltantesNombres: nombresFaltantes(ctx, costo?.faltantes ?? []),
       usadaEn: await usosDeReceta(db, id),
     };
     return c.json(res);

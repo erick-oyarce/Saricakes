@@ -95,6 +95,40 @@ Validaciones (400 con `campos["componentes.N.campo"]`): el componente existe; la
 unidad base del insumo (o una medida casera definida) o con la unidad de rendimiento de la sub-receta; sin
 componentes repetidos; una receta no puede usarse a sí misma ni formar ciclos (A usa B y B usa A).
 
+## Productos
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/productos` | Lista con costo, `incompleto` y `analisis` (precio neto, ganancia, margen, sugerido, estado) |
+| GET | `/productos/:id` | Detalle con componentes e insumos faltantes |
+| POST | `/productos` | Crear (ver cuerpo abajo) |
+| PUT | `/productos/:id` | Editar; reemplaza componentes en una transacción |
+| PATCH | `/productos/:id/activo` | `{activo}` |
+| DELETE | `/productos/:id` | Eliminar (nada depende de un producto) |
+
+Cuerpo de un producto:
+```json
+{
+  "nombre": "Caja 6 galletas navideñas",
+  "descripcion": "…",
+  "precioVenta": 3990,
+  "precioVentaIncluyeIva": true,
+  "margenObjetivo": 0.6,
+  "componentes": [
+    { "tipo": "receta", "refId": 2, "cantidad": 6, "unidad": "unidad" },
+    { "tipo": "insumo", "refId": 5, "cantidad": 1, "unidad": "unidad" }
+  ]
+}
+```
+`precioVenta` y `margenObjetivo` son opcionales (`null`). `margenObjetivo` entre 0 y 0,95.
+
+Análisis de precio (`analizarPrecio` en `src/shared/precios.ts`), todo **sin IVA**:
+- `precioVentaNeto = incluyeIva ? precio / (1 + IVA) : precio`
+- `ganancia = precioVentaNeto − costo`, `margenReal = ganancia / precioVentaNeto`
+- `precioSugeridoNeto = costo / (1 − margenObjetivo)` (el front lo muestra redondeado hacia arriba a $10)
+- `estado`: `ok` (margen ≥ objetivo), `bajo`, `perdida` (ganancia < 0), `sin-precio`, `sin-objetivo`.
+
+`/resumen` incluye `productosMargenBajo` (activos en estado `bajo` o `perdida`) para la alerta de Inicio.
+
 ## Costos
 `src/shared/costos.ts` (compartido): `crearCalculadora` calcula recursivamente con memoización y detección de
 ciclos. Un componente sin precio no detiene el cálculo: suma lo conocido y marca `incompleto`, propagando los

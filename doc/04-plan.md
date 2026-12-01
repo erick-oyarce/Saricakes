@@ -8,7 +8,7 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ listo
 | 1 | Esqueleto del proyecto: Vite + React + Hono + D1 + Drizzle, login, layout responsive | ✅ 2026-12-01 |
 | 2 | Materia prima: CRUD de insumos, proveedores, registro de compras, histórico y precio fijado | ✅ 2026-12-01 |
 | 3 | Recetas: CRUD, sub-recetas, conversión de unidades, cálculo de costo, detección de ciclos | ✅ 2026-12-01 |
-| 4 | Productos de venta: CRUD, costo, precio sugerido y margen | ⬜ |
+| 4 | Productos de venta: CRUD, costo, precio sugerido y margen | ✅ 2026-12-01 |
 | 5 | Configuración (IVA), gráfico de evolución de precios, **exportar a Excel** (todo y por lista), PWA | ⬜ |
 | 6 | Despliegue en Cloudflare y prueba con datos reales | ⬜ |
 
@@ -59,6 +59,27 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ listo
 - **Corregido en el camino**: la unicidad de nombres usaba `lower()` de SQLite, que no convierte letras con
   tilde ni Ñ ("AZÚCAR" ≠ "azúcar"); ahora se compara en JS (`src/worker/nombres.ts`) para insumos,
   proveedores y recetas, y las listas se ordenan con reglas del español.
+
+## Fase 4 — detalle de lo entregado
+
+- **Análisis de precio** compartido (`analizarPrecio`): precio sin IVA, ganancia, margen real sobre el precio,
+  precio sugerido para el margen objetivo y estado (OK / bajo / pérdida / sin precio / sin objetivo).
+- **API de productos** (ver [06-api.md](06-api.md)); reutiliza la calculadora y validación de componentes de recetas.
+- **Lista**: margen real destacado con color + ícono + texto, filtros "Margen bajo o pérdida (N)", "Sin precio",
+  "Desactivados".
+- **Detalle**: panel "Precio y margen" (costo con y sin IVA, precio con y sin IVA, ganancia, margen vs. objetivo),
+  precio sugerido redondeado a $10 con botón "Usar este precio" (solo si el precio actual está bajo el sugerido),
+  aviso de costo incompleto y componentes con % del costo. Editar, duplicar, desactivar, eliminar.
+- **Editor**: mismo editor de componentes que recetas, precio de venta (con/sin IVA) y margen objetivo
+  (60 % por defecto); el panel de precio y margen se recalcula en vivo.
+- **Inicio**: alerta de productos con margen bajo el objetivo o con pérdida.
+- **Verificado**: 21 pruebas de API (costo, IVA, margen, sugerido, los 5 estados, validaciones, dependencias,
+  recalculo en cadena insumo → receta → producto) + regresión de las 23 de recetas; capturas en 390 y 1280 px.
+- **Ajustes en el camino**: la lista de componentes y el aviso de costo incompleto pasaron a componentes
+  compartidos (`ListaComponentes`); `$50,00/u` → `$50/u` cuando el precio unitario es entero.
+- **Nota de desarrollo**: el vigilante de archivos de Vite en Windows puede perder una edición si se guardan varias
+  en ráfaga y servir una versión vieja (síntoma: error "X is not defined" que `tsc` no muestra). Solución:
+  volver a guardar el archivo o reiniciar `npm run dev`.
 
 ### Pendiente técnico
 - El bundle pesa ~615 kB (zod + componentes): dividir por pantalla con `React.lazy` en la fase 5 junto con la PWA.
