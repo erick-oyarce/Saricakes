@@ -27,11 +27,14 @@ export function InsumoForm({
   abierto,
   onAbiertoChange,
   inicial,
+  sugerido,
   onGuardado,
 }: {
   abierto: boolean;
   onAbiertoChange: (v: boolean) => void;
   inicial?: Inicial;
+  /** Valores sugeridos para un insumo NUEVO (ej. desde un código escaneado). */
+  sugerido?: { nombre?: string; categoria?: Categoria; unidadBase?: UnidadBase };
   onGuardado?: (id: number) => void;
 }) {
   const guardar = useGuardarInsumo(inicial?.id);
@@ -46,15 +49,15 @@ export function InsumoForm({
   // Reiniciar al abrir
   useEffect(() => {
     if (!abierto) return;
-    setNombre(inicial?.nombre ?? "");
-    setCategoria(inicial?.categoria ?? "");
-    setUnidadBase(inicial?.unidadBase ?? "");
+    setNombre(inicial?.nombre ?? sugerido?.nombre ?? "");
+    setCategoria(inicial?.categoria ?? sugerido?.categoria ?? "");
+    setUnidadBase(inicial?.unidadBase ?? sugerido?.unidadBase ?? "");
     setNotas(inicial?.notas ?? "");
     // Mínimo en la unidad más cómoda: 2000 g → 2 kg
     const m = inicial?.stockMinimo ?? null;
     const grande = inicial && inicial.unidadBase !== "unidad" && m != null && m >= 1000;
     setMinimo(m == null ? "" : decimalEditable(grande ? m / 1000 : m));
-    setMinimoUnidad(inicial ? (grande ? unidadesDeCompra(inicial.unidadBase)[0] : inicial.unidadBase) : "");
+    setMinimoUnidad(inicial ? (grande ? unidadesDeCompra(inicial.unidadBase)[0] : inicial.unidadBase) : (sugerido?.unidadBase ?? ""));
     setErrores({});
     guardar.reset();
     // eslint-disable-next-line react-hooks/exhaustive-deps

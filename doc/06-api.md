@@ -147,6 +147,17 @@ Las compras crean su movimiento al registrarse (`POST /insumos/:id/compras`), lo
 borran al eliminarse. `/resumen` incluye `insumosStockBajo` (activos con mínimo y stock bajo él o agotado).
 `/export` incluye `movimientos` y `producciones`.
 
+## Códigos de barras (M9)
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/codigos/:codigo` | `{codigo, insumo, producto, sinServicio}`: insumo asociado o, si es nuevo, datos de Open Food Facts (`nombre`, `marca`, `envase`, `imagen`). 400 si el dígito verificador no cuadra |
+| POST | `/insumos/:id/codigos` | `{codigo, descripcion?}` → asocia (201; 200 si ya estaba; 409 si pertenece a otro insumo) |
+| DELETE | `/insumos/:id/codigos/:codigo` | Quita el código |
+
+`GET /insumos/:id` incluye `codigos`. La consulta a Open Food Facts la hace el Worker
+(`world.openfoodfacts.org/api/v2/product/:codigo`, timeout 6 s, User-Agent genérico sin datos personales);
+si falla, responde `sinServicio: true` y el flujo sigue a mano.
+
 ## Costos
 `src/shared/costos.ts` (compartido): `crearCalculadora` calcula recursivamente con memoización y detección de
 ciclos. Un componente sin precio no detiene el cálculo: suma lo conocido y marca `incompleto`, propagando los

@@ -84,7 +84,13 @@ export const exportarRoutes = new Hono<AppEnv>().get("/", async (c) => {
     db.select().from(schema.produccion).orderBy(desc(schema.produccion.fecha), desc(schema.produccion.creadoEn)),
   ]);
 
+  const codigos = await db
+    .select({ codigo: schema.codigoBarras.codigo, descripcion: schema.codigoBarras.descripcion, insumoNombre: insumo.nombre })
+    .from(schema.codigoBarras)
+    .innerJoin(insumo, eq(insumo.id, schema.codigoBarras.insumoId));
+
   const res: Exportacion = {
+    codigos: codigos.sort((a, b) => a.insumoNombre.localeCompare(b.insumoNombre, "es")),
     movimientos: movs.results.map((m) => ({
       id: m.id,
       tipo: m.tipo,

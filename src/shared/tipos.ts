@@ -58,6 +58,25 @@ export type InsumoResumen = {
   stockControlado: boolean;
 };
 
+export type CodigoBarras = { codigo: string; descripcion: string | null };
+
+/** Respuesta de GET /api/codigos/:codigo — a qué insumo corresponde y qué dice Open Food Facts. */
+export type ConsultaCodigo = {
+  codigo: string;
+  /** Insumo ya asociado a este código (null si es nuevo). */
+  insumo: { id: number; nombre: string; unidadBase: UnidadBase } | null;
+  /** Datos de Open Food Facts (solo si el código es nuevo y el producto existe allí). */
+  producto: {
+    nombre: string;
+    marca: string | null;
+    /** Cantidad del envase interpretada (ej. 1 kg), para precargar la compra. */
+    envase: { cantidad: number; unidad: string; unidadBase: UnidadBase } | null;
+    imagen: string | null;
+  } | null;
+  /** true si no se pudo consultar Open Food Facts (sin conexión, caído…). */
+  sinServicio: boolean;
+};
+
 export type MovimientoStock = {
   id: number;
   tipo: "compra" | "produccion" | "conteo" | "merma";
@@ -169,6 +188,7 @@ export type InsumoDetalle = Omit<InsumoResumen, "equivalencias"> & {
   usadoEn: UsoInsumo[];
   /** Últimos movimientos de stock (más reciente primero). */
   movimientos: MovimientoStock[];
+  codigos: CodigoBarras[];
 };
 
 /** Respaldo completo para exportar a Excel (GET /api/export). Montos de costo siempre netos. */
@@ -183,6 +203,7 @@ export type Exportacion = {
   productos: (ProductoResumen & { detalle: ComponenteDetalle[] })[];
   movimientos: (MovimientoStock & { insumoNombre: string; unidadBase: UnidadBase })[];
   producciones: Omit<Produccion, "consumo">[];
+  codigos: (CodigoBarras & { insumoNombre: string })[];
 };
 
 export type Resumen = {

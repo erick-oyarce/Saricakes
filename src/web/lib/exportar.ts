@@ -252,6 +252,12 @@ export async function exportarTodo() {
       ]),
     ),
     hoja(
+      "Códigos de barras",
+      [["Insumo", 28], ["Código", 16], ["Producto escaneado", 36]],
+      // El código va como texto: como número, Excel lo mostraría en notación científica
+      x.codigos.map((k) => [txt(k.insumoNombre), txt(k.codigo), txt(k.descripcion)]),
+    ),
+    hoja(
       "Producciones",
       [["Fecha", 12], ["Producto", 28], ["Cantidad", 10], ["Notas", 30]],
       x.producciones.map((p) => [fecha(p.fecha), txt(p.productoNombre), num(p.cantidad), txt(p.notas)]),

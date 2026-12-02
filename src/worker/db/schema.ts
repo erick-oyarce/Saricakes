@@ -167,6 +167,24 @@ export const productoItem = sqliteTable(
   ],
 );
 
+/**
+ * Códigos de barras (EAN/UPC) asociados a un insumo (doc/01-requerimientos.md › M9).
+ * Un insumo puede tener varios (marcas o tamaños distintos); un código, un solo insumo.
+ */
+export const codigoBarras = sqliteTable(
+  "codigo_barras",
+  {
+    codigo: text("codigo").primaryKey(),
+    insumoId: integer("insumo_id")
+      .notNull()
+      .references(() => insumo.id, { onDelete: "cascade" }),
+    /** Descripción del producto escaneado (ej. "Harina Selecta 1 kg"), para reconocerlo después. */
+    descripcion: text("descripcion"),
+    creadoEn: timestamps.creadoEn,
+  },
+  (t) => [index("codigo_barras_insumo_idx").on(t.insumoId)],
+);
+
 // ---------- Stock (doc/01-requerimientos.md › M8) ----------
 
 /** Producción registrada de un producto: descuenta del stock los insumos que consume. */

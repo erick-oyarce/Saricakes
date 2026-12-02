@@ -117,7 +117,20 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ listo
 - Excel: columnas de stock en Insumos y hojas "Movimientos de stock" y "Producciones".
 - Pruebas: +6 unitarias (despiece, estados) y +11 de API (ciclo completo) → 60 unitarias y 29 de API.
 
+## Escáner de códigos de barras (M9) — 2026-12-02
+
+- Lectura con la cámara: `BarcodeDetector` nativo (Chrome Android) y **ZXing** (`@zxing/browser`) como respaldo
+  para iPhone/Safari, cargado solo si hace falta (~443 kB, no afecta la carga inicial). Ingreso manual siempre
+  disponible. Lógica en `src/web/lib/escaner.ts`.
+- Flujos: código conocido → "Registrar compra"; código nuevo → Open Food Facts → crear insumo o asociar a uno
+  existente → "Registrar compra" con el envase precargado. Sección "Códigos de barras" en el detalle del insumo.
+- Tabla `codigo_barras` (migración `0004_codigos_barras`), hoja "Códigos de barras" en el Excel.
+- Pruebas: +9 unitarias (dígito verificador, interpretación del envase) y +8 de API (incluye consulta real a
+  Open Food Facts) → 69 unitarias y 38 de API.
+
 ### Pendiente técnico
+- `npm audit`: 4 alertas altas nuevas en `ws` dentro de Wrangler/Miniflare (herramientas de desarrollo; no
+  llegan a producción). Revisar si una versión nueva de Wrangler las corrige.
 - ~~Bundle de 615 kB~~ → resuelto en fase 5 (carga diferida).
 - Si al instalar una dependencia nueva el `npm run dev` muestra pantalla en blanco ("Outdated Optimize Dep"),
   reiniciar el servidor (`npm run dev -- --force`).

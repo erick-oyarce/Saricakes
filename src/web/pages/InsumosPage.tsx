@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BotonExcel } from "@/components/BotonExcel";
+import { BotonEscanear } from "@/components/codigos/BotonEscanear";
 import { useConfig, usePrecio } from "@/lib/config";
 import { exportarInsumos } from "@/lib/exportar";
 import { fecha, precioUnitario, stockLegible } from "@/lib/formato";
@@ -67,17 +68,20 @@ export default function InsumosPage() {
         titulo="Insumos"
         descripcion="Ingredientes, envases y decoraciones con su histórico de precios"
         acciones={
-          hayInsumos && (
-            <>
+          <>
+            {hayInsumos && (
               <BotonExcel
                 etiqueta="Exportar a Excel los insumos de la lista"
                 onExportar={() => exportarInsumos(filtrados, config)}
               />
+            )}
+            <BotonEscanear />
+            {hayInsumos && (
               <Button onClick={() => setNuevoAbierto(true)}>
                 <Plus aria-hidden="true" /> Nuevo
               </Button>
-            </>
-          )
+            )}
+          </>
         }
       />
 

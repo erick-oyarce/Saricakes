@@ -1,5 +1,6 @@
-import { lazy, Suspense, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { SeccionCodigos } from "@/components/codigos/SeccionCodigos";
 import { toast } from "sonner";
 import {
   ArrowLeft,
@@ -88,6 +89,18 @@ function Detalle({ insumo }: { insumo: InsumoDetalle }) {
   const precio = usePrecio();
   const [dialogo, setDialogo] = useState<Dialogo>(null);
   const cerrar = (v: boolean) => !v && setDialogo(null);
+
+  // Llegada desde el escáner: ?compra=1[&cantidad=1&unidad=kg] abre "Registrar compra" con el envase precargado
+  const [params, setParams] = useSearchParams();
+  const [sugerencia, setSugerencia] = useState<{ cantidad: number; unidad: string } | null>(null);
+  useEffect(() => {
+    if (params.get("compra") !== "1") return;
+    const cantidad = Number(params.get("cantidad"));
+    const unidad = params.get("unidad");
+    setSugerencia(cantidad > 0 && unidad ? { cantidad, unidad } : null);
+    setDialogo({ tipo: "compra" });
+    setParams({}, { replace: true }); // que recargar o volver atrás no lo abra de nuevo
+  }, [params, setParams]);
 
   const activo = useActivoInsumo(insumo.id);
   const fijar = useFijarPrecio(insumo.id);
@@ -296,6 +309,9 @@ function Detalle({ insumo }: { insumo: InsumoDetalle }) {
         )}
       </section>
 
+      {/* Códigos de barras (M9) */}
+      <SeccionCodigos insumoId={insumo.id} codigos={insumo.codigos} />
+
       {/* Medidas caseras */}
       {admiteMedidas && (
         <section aria-labelledby="titulo-medidas" className="mt-6">
@@ -359,8 +375,13 @@ function Detalle({ insumo }: { insumo: InsumoDetalle }) {
       />
       <CompraForm
         abierto={dialogo?.tipo === "compra"}
-        onAbiertoChange={cerrar}
+        onAbiertoChange={(v) => {
+          if (v) return;
+          setDialogo(null);
+          setSugerencia(null); // la sugerencia del escáner vale solo para esa compra
+        }}
         compra={dialogo?.tipo === "compra" ? dialogo.compra : undefined}
+        sugerencia={sugerencia}
         insumo={{
           id: insumo.id,
           nombre: insumo.nombre,

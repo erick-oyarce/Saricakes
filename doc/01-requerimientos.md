@@ -111,6 +111,23 @@ Catálogo simple: nombre, notas (dirección, contacto). Se elige al registrar un
   al insumo. Sin mínimo definido, el insumo no avisa.
 - El stock puede quedar negativo (se usó más de lo registrado): se muestra "Sin stock" y se sugiere un conteo.
 
+### M9. Escanear códigos de barras (agregado 2026-12-02)
+
+- Botón **Escanear** en Insumos ("Escanear") e Inicio ("Escanear compra"): abre la cámara del celular.
+  También se puede **escribir el código a mano** (sin cámara, sin permiso o en el computador).
+- **Código conocido** (ya asociado a un insumo) → abre directo **"Registrar compra"** de ese insumo.
+- **Código nuevo** → se consulta **Open Food Facts** (base abierta y gratuita) y se muestra nombre, marca y
+  tamaño del envase si lo conoce. Opciones:
+  - **Crear insumo nuevo** con esos datos precargados (nombre, unidad base según el envase);
+  - **Asociarlo a un insumo que ya existe** (ej. otra marca o tamaño de la misma harina).
+  En ambos casos se guarda el código y se abre "Registrar compra" con la cantidad del envase (ej. 1 kg).
+- Un insumo puede tener **varios códigos**; un código pertenece a un solo insumo. En el detalle del insumo
+  se ven, agregan y quitan.
+- El código se valida con su dígito verificador (EAN-8, UPC-A, EAN-13, ITF-14).
+- El precio **no** viene de ningún servicio: lo ingresa el usuario.
+- Limitaciones: productos de feria, a granel o de panadería no tienen código; Open Food Facts tiene
+  cobertura **parcial** de productos chilenos (si no lo conoce, el insumo se crea a mano una sola vez).
+
 ### M7. Acceso
 
 - Un único usuario/contraseña definido en la configuración del servidor (no hay gestión de usuarios).
@@ -159,3 +176,4 @@ Catálogo simple: nombre, notas (dirección, contacto). Se elige al registrar un
 | 12 | Stock | Producción se registra por **producto** (opción más simple y sin doble descuento). |
 | 13 | Aviso de stock | El usuario define el mínimo por insumo (con su unidad); sin mínimo no avisa. |
 | 14 | Stock inicial | Parte de cero; se carga con un conteo. |
+| 15 | Escáner | Ambos flujos: escanear para registrar compras y para crear insumos (Open Food Facts). |

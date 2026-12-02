@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CATEGORIAS, MEDIDAS_CASERAS, UNIDADES_BASE } from "./unidades";
+import { codigoValido, limpiarCodigo } from "./codigos";
 
 // Esquemas de validación compartidos: el front los usa para mostrar errores
 // junto a cada campo y la API los vuelve a validar.
@@ -169,6 +170,15 @@ export const produccionSchema = z.object({
   notas: textoOpcional(300),
 });
 export type ProduccionInput = z.input<typeof produccionSchema>;
+
+export const codigoSchema = z.object({
+  codigo: z
+    .string()
+    .transform(limpiarCodigo)
+    .refine(codigoValido, "El código no es válido. Revisa que esté completo (8, 12, 13 o 14 dígitos)."),
+  descripcion: textoOpcional(120),
+});
+export type CodigoInput = z.input<typeof codigoSchema>;
 
 export const configSchema = z.object({
   ivaTasa: z

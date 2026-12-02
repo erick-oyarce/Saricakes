@@ -25,6 +25,7 @@ export function CompraForm({
   onAbiertoChange,
   insumo,
   compra,
+  sugerencia,
 }: {
   abierto: boolean;
   onAbiertoChange: (v: boolean) => void;
@@ -38,6 +39,8 @@ export function CompraForm({
   };
   /** Si viene, se edita esta compra. */
   compra?: Compra;
+  /** Cantidad sugerida (ej. el envase de un producto escaneado: 1 kg). */
+  sugerencia?: { cantidad: number; unidad: string } | null;
 }) {
   const guardar = useGuardarCompra(insumo.id, compra?.id);
   const proveedores = useProveedores();
@@ -58,8 +61,10 @@ export function CompraForm({
     if (!abierto) return;
     const base = compra ?? insumo.ultima; // al registrar, precarga lo de la última compra
     setFecha(compra?.fecha ?? hoyLocal());
-    setCantidad(base ? decimalEditable(base.cantidad) : "");
-    setUnidad(base && unidades.includes(base.unidad) ? base.unidad : unidades[0]);
+    // La cantidad del envase escaneado tiene prioridad sobre la de la última compra
+    const s = !compra && sugerencia && unidades.includes(sugerencia.unidad) ? sugerencia : null;
+    setCantidad(s ? decimalEditable(s.cantidad) : base ? decimalEditable(base.cantidad) : "");
+    setUnidad(s ? s.unidad : base && unidades.includes(base.unidad) ? base.unidad : unidades[0]);
     setValor(compra ? String(compra.valor) : "");
     setIncluyeIva(base?.incluyeIva ?? true);
     setProveedorSel(base?.proveedorId ? String(base.proveedorId) : "");

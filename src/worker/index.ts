@@ -13,6 +13,7 @@ import { listarProductos, productosRoutes } from "./routes/productos";
 import { cargarContexto } from "./servicios/costos";
 import { exportarRoutes } from "./routes/exportar";
 import { produccionRoutes } from "./routes/produccion";
+import { codigosInsumoRoutes, codigosRoutes } from "./routes/codigos";
 import { stockPorInsumo } from "./servicios/stock";
 import { validarJson } from "./http";
 import { configSchema } from "@shared/validacion";
@@ -42,6 +43,8 @@ app.route("/export", exportarRoutes);
 
 app.route("/proveedores", proveedoresRoutes);
 app.route("/insumos", insumosRoutes);
+app.route("/insumos", codigosInsumoRoutes);
+app.route("/codigos", codigosRoutes);
 app.route("/compras", comprasRoutes);
 app.route("/recetas", recetasRoutes);
 app.route("/productos", productosRoutes);

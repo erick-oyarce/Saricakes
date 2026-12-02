@@ -4,6 +4,7 @@ import { ChefHat, ChevronRight, CookingPot, Package, PackageX, TrendingDown, Tri
 import { unidadLabel } from "@shared/unidades";
 import type { Resumen } from "@shared/tipos";
 import { Encabezado } from "@/components/Encabezado";
+import { BotonEscanear } from "@/components/codigos/BotonEscanear";
 import { Variacion } from "@/components/Variacion";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,12 +25,17 @@ export default function InicioPage() {
         titulo="Inicio"
         descripcion="Resumen de tu pastelería"
         acciones={
-          data && data.productos > 0 && (
-            <Button asChild>
-              <Link to="/produccion">
-                <CookingPot aria-hidden="true" /> Registrar producción
-              </Link>
-            </Button>
+          data && (
+            <>
+              <BotonEscanear texto="Escanear compra" />
+              {data.productos > 0 && (
+                <Button asChild>
+                  <Link to="/produccion">
+                    <CookingPot aria-hidden="true" /> Registrar producción
+                  </Link>
+                </Button>
+              )}
+            </>
           )
         }
       />

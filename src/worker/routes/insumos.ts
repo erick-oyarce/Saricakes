@@ -21,7 +21,7 @@ import { buscarPorNombre } from "../nombres";
 import { proveedorPorNombre } from "./proveedores";
 import type { AppEnv } from "../types";
 
-const { insumo, compra, proveedor, equivalencia, receta, recetaItem, producto, productoItem, movimientoStock } = schema;
+const { insumo, compra, proveedor, equivalencia, receta, recetaItem, producto, productoItem, movimientoStock, codigoBarras } = schema;
 
 const AHORA = sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`;
 
@@ -131,7 +131,7 @@ export const insumosRoutes = new Hono<AppEnv>()
     const id = idParam(c);
     const [i, config] = await Promise.all([obtenerInsumo(db, id), leerConfig(c.env.DB)]);
 
-    const [filasCompras, equivalencias, usadoEn, movimientos] = await Promise.all([
+    const [filasCompras, equivalencias, usadoEn, movimientos, codigos] = await Promise.all([
       db
         .select({ c: compra, proveedorNombre: proveedor.nombre })
         .from(compra)
@@ -150,6 +150,10 @@ export const insumosRoutes = new Hono<AppEnv>()
       )
         .bind(id)
         .all<{ id: number; tipo: MovimientoStock["tipo"]; cantidad: number; fecha: string; notas: string | null; creado_en: string; producto_nombre: string | null }>(),
+      db
+        .select({ codigo: codigoBarras.codigo, descripcion: codigoBarras.descripcion })
+        .from(codigoBarras)
+        .where(eq(codigoBarras.insumoId, id)),
     ]);
     const stock = movimientos.results.reduce((s, m) => s + m.cantidad, 0);
 
@@ -182,6 +186,7 @@ export const insumosRoutes = new Hono<AppEnv>()
       stockMinimo: i.stockMinimo,
       estadoStock: estadoStock(stock, i.stockMinimo),
       stockControlado: movimientos.results.length > 0,
+      codigos,
       movimientos: movimientos.results.slice(0, 50).map((m) => ({
         id: m.id,
         tipo: m.tipo,
