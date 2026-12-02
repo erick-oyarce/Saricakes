@@ -129,8 +129,8 @@ Estado: ⬜ pendiente · 🟨 en curso · ✅ listo
   Open Food Facts) → 69 unitarias y 38 de API.
 
 ### Pendiente técnico
-- `npm audit`: 4 alertas altas nuevas en `ws` dentro de Wrangler/Miniflare (herramientas de desarrollo; no
-  llegan a producción). Revisar si una versión nueva de Wrangler las corrige.
+- ~~`npm audit`: 4 alertas altas en `ws` (Wrangler/Miniflare)~~ → resuelto con `"overrides": { "ws": "^8.23.0" }`
+  en `package.json` (2026-12-02). Quitar el override cuando Wrangler/Miniflare traigan `ws` ≥ 8.23 por sí solos.
 - ~~Bundle de 615 kB~~ → resuelto en fase 5 (carga diferida).
 - Si al instalar una dependencia nueva el `npm run dev` muestra pantalla en blanco ("Outdated Optimize Dep"),
   reiniciar el servidor (`npm run dev -- --force`).

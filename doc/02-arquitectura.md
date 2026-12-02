@@ -183,6 +183,9 @@ Uso estimado con 1–2 personas: < 1.000 requests/día (~1 % del límite).
 
 ## Seguridad de dependencias
 
+- **`ws` < 8.23** (alerta alta GHSA-37g9-w4hg-h9qr, agotamiento de memoria por WebSocket) venía dentro de
+  Wrangler/Miniflare 4.170.0 (la última al 2026-12-02), solo para el servidor local. Se fuerza la versión
+  corregida con `"overrides": { "ws": "^8.23.0" }` en `package.json`; quitarlo cuando Cloudflare la actualice.
 - `npm audit` reporta 4 alertas moderadas de **esbuild antiguo dentro de drizzle-kit** (herramienta de desarrollo
   para generar migraciones). No llega a producción ni levanta servidor; el "arreglo" automático bajaría drizzle-kit
   a una versión de 2023, así que se deja hasta que drizzle-kit actualice.
